@@ -11,7 +11,8 @@ afterEach(cleanupTasks);
 test('successor to chores-schema: tasks occupies index 6 immediately before map',()=>{
   expect(MODULES[6]).toBe(tasks);
   expect(MODULES[7]!.id).toBe('map');
-  expect(MODULES.some(m=>m.id==='chores')).toBe(false);
+  // This family's fork registers a new, table-less chores module (the Home Assistant chart) after map.
+  expect(MODULES[8]!.id).toBe('chores');
   const {app}=house();
   expect(app.db.query("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'chores_%'").all()).toEqual([]);
   const without=MODULES.filter(m=>m.id!=='tasks');

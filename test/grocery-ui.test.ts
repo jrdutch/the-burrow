@@ -228,7 +228,7 @@ describe('Phase 7 Grocery family surface', () => {
     expect(MOBILE_PINNED_HREFS).toEqual([
       '/',
       '/remembrall',
-      '/tasks',
+      '/chores',
       '/owlery',
     ]);
     expect(MOBILE_PINNED_HREFS).not.toContain('/grocery');

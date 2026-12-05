@@ -377,7 +377,12 @@ describe('ISC-13 each block behind a door is on that door', () => {
     calendar: 'class="cal-panel"', pensieve: 'class="pv-panel"', devotions: 'class="bread-panel"', grocery: 'panel-groceries',
     owlery: 'ow-panel-post', copywork: 'quill-panel', christmas: 'data-christmas-wall', tasks: 'aria-label="Tasks board"',
     scriptorium: 'wall-remembrall', typing: 'typing', telly: 'telly-panel', map: 'map-panel-full',
+    chores: 'class="chores-wall"',
   };
+  /** The chore chart replaces the Tasks board behind FAMILY only while connected, so it is drawn with its own block. */
+  const panelFor = (block: string): WallPanel => block === 'chores'
+    ? { ...PANEL!, blocks: { ...PANEL!.blocks, chores: { mode: 'demo', day: '2026-12-05', approval: true, people: [] } } }
+    : PANEL!;
   test('reachable: every door names its blocks from the contract, and draws each one', () => {
     const doors = ['day', 'family', 'house'] as const;
     let checked = 0;
@@ -386,7 +391,7 @@ describe('ISC-13 each block behind a door is on that door', () => {
         if (!places.includes(door)) continue;
         expect(wallDoorBlocks(door)).toContain(block);
         if (block === 'map' || block === 'christmas') continue; // THE HOUSE's map needs a full map block; its own test below.
-        expect(render(door), `${block} behind ${door}`).toContain(marks[block]!);
+        expect(render(door, panelFor(block)), `${block} behind ${door}`).toContain(marks[block]!);
         checked++;
       }
     }

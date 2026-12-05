@@ -12,6 +12,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { formatStudiedToday, type PanelProgress } from '../../api.ts';
 import { PersonMark } from '../people/PersonMark.tsx';
 import { TasksWall } from '../../screens/TasksWall.tsx';
+import { ChoresWall } from '../../screens/ChoresWall.tsx';
 import { TellyPanelSection } from '../../screens/Panel.tsx';
 import { zoneWallScreen, type ZoneWallScreen } from '../../zone-mode.ts';
 import type { WallPanel } from '../contract.ts';
@@ -21,6 +22,11 @@ import type { WallAutoView } from './auto-view.ts';
 
 export const FAMILY_PAGES: readonly WallPage[] = [
   { id: 'tasks', label: 'Tasks' },
+  { id: 'more', label: 'Verses · typing · TV' },
+];
+/** The same two pages when the Home Assistant chore chart holds the first one. */
+export const FAMILY_CHORE_PAGES: readonly WallPage[] = [
+  { id: 'tasks', label: 'Chores' },
   { id: 'more', label: 'Verses · typing · TV' },
 ];
 
@@ -97,9 +103,11 @@ export function WallFamily({
   const shown = zoneOn ? 'tasks' : page;
   return (
     <div className={`wall-family${zoneOn ? ' is-zone' : ''}`} data-zone={kind}>
-      {zoneOn ? null : <WallViewBar door="family" onHome={onHome} pages={FAMILY_PAGES} page={shown} onPage={setPage} />}
+      {zoneOn ? null : <WallViewBar door="family" onHome={onHome} pages={blocks.chores ? FAMILY_CHORE_PAGES : FAMILY_PAGES} page={shown} onPage={setPage} />}
       <div className="wall-view-body wall-family-tasks" hidden={shown !== 'tasks'}>
-        {board ? (
+        {blocks.chores && !zoneOn ? (
+          <ChoresWall initial={blocks.chores} focusPerson={focusPerson} onTicked={() => { void reload(); }} />
+        ) : board ? (
           <TasksWall
             initial={blocks.tasks}
             hosted

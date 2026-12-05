@@ -1,0 +1,95 @@
+/* Chores — the Home Assistant chore chart on the wall and the phones (server/modules/chores).
+   Tokens only (design/tokens.css). Rows and faces paint their own card, so they use the --ink scale;
+   text straight on the ground uses --on-bg. Wall targets are at least 64px, wall text at least 20px. */
+
+/* Home board ring: what waits for a parent. */
+.wall-chores-wait { color: var(--gold); }
+
+/* ── the wall's Chores page ─────────────────────────────────────────────── */
+.chores-wall { position: relative; height: 100%; display: flex; flex-direction: column; }
+.chores-board { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--sp-4); padding: var(--sp-4); }
+.chores-faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); }
+.chores-faces[data-count="5"], .chores-faces[data-count="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.chores-faces[data-count="1"], .chores-faces[data-count="2"], .chores-faces[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.chores-face {
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-2);
+  min-height: 64px; padding: var(--sp-4) var(--sp-3);
+  background-color: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm);
+  font: inherit; font-size: 22px; cursor: pointer;
+}
+.chores-face b { font-family: var(--display); font-size: 28px; }
+.chores-face[data-done="true"] { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold); }
+.chores-face-count { color: var(--ink-2); }
+.chores-face-meta { min-height: 1.3em; color: var(--ink-2); font-size: 20px; }
+.chores-bar { display: block; width: 80%; height: 10px; border-radius: var(--radius-pill); background-color: var(--line-soft); overflow: hidden; }
+.chores-bar > span { display: block; height: 100%; background-color: var(--gold); }
+.chores-demo { text-align: center; color: var(--on-bg-2); font-size: 20px; }
+
+/* ── a list opened with a PIN ───────────────────────────────────────────── */
+.chores-open { width: 100%; max-width: 1600px; display: flex; flex-direction: column; gap: var(--sp-3); }
+.chores-wallet {
+  display: flex; flex-wrap: wrap; gap: var(--sp-5); justify-content: center;
+  margin: 0; padding: var(--sp-3) var(--sp-4);
+  background-color: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius);
+  font-size: 24px;
+}
+.chores-wallet b { font-family: var(--display); font-size: 30px; }
+.chores-wallet small { color: var(--ink-2); font-size: 20px; }
+.chores-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: var(--sp-2); }
+.chores-list[data-count="8"], .chores-list[data-count="9"], .chores-list[data-count="10"],
+.chores-list[data-count="11"], .chores-list[data-count="12"], .chores-list[data-count="13"], .chores-list[data-count="14"] { grid-template-columns: 1fr 1fr; }
+.chores-row {
+  display: flex; align-items: stretch; gap: var(--sp-2);
+  background-color: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius);
+}
+.chores-row[data-state="done"] { background-color: var(--surface-2); }
+.chores-row[data-state="pending"] { border-color: var(--gold); }
+.chores-row[data-state="locked"] { color: var(--ink-3); }
+.chores-tick, .chores-extra {
+  flex: 1; display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3);
+  min-height: 72px; padding: var(--sp-2) var(--sp-3);
+  background: none; border: 0; color: inherit; font: inherit; font-size: 24px; text-align: left;
+}
+.chores-tick { cursor: pointer; }
+.chores-tick:disabled { cursor: default; opacity: 1; }
+.chores-box {
+  flex: none; display: inline-grid; place-items: center; width: 48px; height: 48px;
+  border: 3px solid var(--ink-2); border-radius: var(--radius-sm); font-size: 28px; line-height: 1;
+}
+.chores-row[data-state="done"] .chores-box { border-color: var(--gold); color: var(--gold-ink); background-color: var(--gold); }
+.chores-row[data-state="pending"] .chores-box { border-color: var(--gold); }
+.chores-emoji { font-size: 28px; }
+.chores-title { flex: 1; min-width: 8em; }
+.chores-row[data-state="done"] .chores-title { text-decoration: line-through; color: var(--ink-2); }
+.chores-title small { color: var(--ink-2); font-size: 20px; }
+.chores-pay { color: var(--ink-2); font-size: 20px; white-space: nowrap; }
+.chores-note { flex-basis: 100%; padding-left: calc(48px + var(--sp-3)); color: var(--ink-2); font-size: 20px; }
+.chores-judge { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2); }
+.chores-judge .btn { min-height: 64px; min-width: 120px; font-size: 22px; }
+.chores-approve.btn { background-color: var(--accent); color: var(--on-accent); border: 0; }
+.chores-approve.btn:disabled { background-color: var(--disabled-bg); color: var(--disabled-ink); }
+.chores-empty { margin: var(--sp-5) 0; text-align: center; color: var(--on-bg); font-size: 26px; }
+
+/* ── the portal page ────────────────────────────────────────────────────── */
+.chores-page { max-width: 880px; margin: 0 auto; padding: 0 var(--page-gutter) var(--sp-6); display: flex; flex-direction: column; gap: var(--section-gap); }
+.chores-page .chores-row { align-items: center; }
+.chores-page .chores-tick, .chores-page .chores-extra { min-height: var(--tap-target); font-size: 17px; }
+.chores-page .chores-box { width: 32px; height: 32px; font-size: 20px; border-width: 2px; }
+.chores-page .chores-emoji { font-size: 20px; }
+.chores-page .chores-pay, .chores-page .chores-note, .chores-page .chores-title small { font-size: 14px; }
+.chores-page .chores-note { padding-left: calc(32px + var(--sp-3)); }
+.chores-page .chores-judge .btn { min-height: var(--tap-target); min-width: 0; font-size: 15px; }
+.chores-page .chores-wallet { font-size: 16px; gap: var(--sp-4); justify-content: flex-start; }
+.chores-page .chores-wallet b { font-size: 20px; }
+.chores-page .chores-wallet small { font-size: 13px; }
+.chores-person { display: flex; flex-direction: column; gap: var(--sp-3); }
+.chores-person-head { display: flex; align-items: center; gap: var(--sp-3); }
+.chores-person-head h2 { margin: 0; font-family: var(--display); }
+.chores-person-head .btn { margin-left: auto; }
+.chores-section-title { margin: 0; font-family: var(--display); color: var(--ink); }
+.chores-page .chores-row { flex-wrap: wrap; }
+.chores-page .chores-judge { margin-left: auto; }
+.chores-page .chores-judge .btn { letter-spacing: .02em; white-space: nowrap; padding-inline: var(--sp-3); }
+.chores-page .chores-empty { font-size: 16px; margin: var(--sp-3) 0; text-align: left; }

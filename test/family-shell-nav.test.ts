@@ -30,7 +30,7 @@ describe('ISC-357 pinned mobile navigation (five slots since the 2026-09-26 rede
     const html = renderMobileNav('/');
     expect(html.match(/class="family-mobile-nav-item/g)?.length).toBe(5);
     const labels = [...html.matchAll(/<span class="nm">([^<]*)<\/span>/g)].map((m) => m[1]);
-    expect(labels).toEqual(['Today', 'Anki', 'Tasks', 'Letters', 'More']);
+    expect(labels).toEqual(['Today', 'Anki', 'Chores', 'Letters', 'More']);
     // Every slot carries a drawn icon, not an emoji glyph.
     expect(html.match(/<svg class="i ico"/g)?.length).toBe(5);
     for (const item of NAV) expect(html).not.toContain(item.glyph);
@@ -54,8 +54,8 @@ describe('ISC-357 pinned mobile navigation (five slots since the 2026-09-26 rede
   });
 
   test('active state moves between pinned routes and the More button', () => {
-    const pinned = renderMobileNav('/tasks');
-    expect(pinned).toContain('href="/tasks" class="family-mobile-nav-item on" aria-current="page"');
+    const pinned = renderMobileNav('/chores');
+    expect(pinned).toContain('href="/chores" class="family-mobile-nav-item on" aria-current="page"');
     expect(pinned).toContain('family-mobile-more-trigger" type="button"');
     expect(pinned).toContain('data-active="false"');
 

@@ -51,8 +51,17 @@ export function familyConfigPath(): string {
   return resolveFamilyConfigPath();
 }
 
-const VERSES = join(repoRoot(), 'data', 'family-verses.md');
-const CATECHISM = join(repoRoot(), 'data', 'family-catechism.md');
+/** A family's own deck file (BURROW_VERSES_FILE / BURROW_CATECHISM_FILE, relative to the repo or absolute), else the starter's. */
+function contentFile(envName: string, starter: string): string {
+  const raw = process.env[envName]?.trim();
+  if (raw) {
+    const path = raw.startsWith('/') ? raw : join(repoRoot(), raw);
+    if (existsSync(path)) return path;
+  }
+  return join(repoRoot(), 'data', starter);
+}
+const VERSES = contentFile('BURROW_VERSES_FILE', 'family-verses.md');
+const CATECHISM = contentFile('BURROW_CATECHISM_FILE', 'family-catechism.md');
 
 export type SeedUser = {
   name: string;

@@ -16,6 +16,9 @@ import type { ChristmasPanelBlock, ChristmasWidget, SeasonPayload } from '../../
 export type { TasksKeeperPayload, TasksFamilyPayload, TasksRecordPayload, SavedTask } from '../../server/modules/tasks/index.ts';
 import type { ZoneModeView, ZoneSettings, ZoneControlResponse } from '../../server/modules/tasks/index.ts';
 export type { ZoneModeView, ZoneSettings, ZoneControlResponse } from '../../server/modules/tasks/index.ts';
+import type { ChoresBoard, ChoresList, ChoresState } from '../../server/modules/chores/index.ts';
+export type { ChoresBoard, ChoresList, ChoresState, ChoresRing, ChoresWallet } from '../../server/modules/chores/index.ts';
+export type { ChoreItem, PoolItem } from '../../server/modules/chores/logic.ts';
 export type AnkiStatus = {
   state: 'not_connected' | 'offline' | 'ok';
   url?: string;
@@ -3705,6 +3708,14 @@ export const api = {
     }
     return res.blob();
   },
+  /** Chores (server/modules/chores): the portal's view, and a change sent to Home Assistant through The Burrow. */
+  choresState: () => call<ChoresState>('/api/m/chores/state'),
+  choresAct: (path: '/toggle' | '/claim' | '/redeem' | '/approve' | '/reject' | '/cash-out', body: Record<string, unknown>) =>
+    call<ChoresList>(`/api/m/chores${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+  panelChoresBoard: () => call<ChoresBoard>('/api/panel/m/chores/board'),
+  /** A chore call at the wall, behind the PIN's wall session (the Tasks module's, the house's one PIN system). */
+  choresWall: <T,>(path: string, wall_session: string, method = 'GET', body?: unknown) =>
+    call<T>(`/api/panel/m/chores${path}`, { method, headers: { ...(body === undefined ? {} : { 'content-type': 'application/json' }), 'X-Burrow-Wall-Session': wall_session }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }),
   panel: () =>
     call<{
       today: string;
@@ -3717,6 +3728,8 @@ export const api = {
         owlery?: OwleryPanelBlock;
         copywork?: CopyworkPanelBlock;
         tasks?: TasksBoard;
+        /** The Home Assistant chore chart (server/modules/chores); null while it is not connected. */
+        chores?: ChoresBoard | null;
         grocery?: GroceryPanelBlock;
         map?: MapPanelBlock;
         /** null whenever no plan is on the table, or the plan has finished. */

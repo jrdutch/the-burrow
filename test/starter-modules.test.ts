@@ -16,6 +16,8 @@ describe('ISC-9 starter module registry', () => {
       'pensieve',
       'tasks',
       'map',
+      // This family's fork: the Home Assistant chore chart (server/modules/chores).
+      'chores',
     ]);
   });
 

@@ -80,6 +80,14 @@ test('ISC-377: registry GET route walk hides an active guest from family people 
     function row(module: string, table: string, column: string) { evidence.push([module, table, column]); }
 
     const fixtures: Record<string, () => Promise<void>> = {
+      // This family's fork: the chore chart is family-only, so a granted guest is still refused every read and write.
+      chores: async () => {
+        app.db.query('INSERT INTO module_grants(user_id,module_id,created_at) VALUES(?,?,?)').run(guest.id, 'chores', at);
+        const choreWrites = moduleRoutes().filter(route => route.group === 'chores' && !route.admin && route.method !== 'GET');
+        expect(choreWrites.length).toBe(3);
+        for (const route of choreWrites) expect(await call(guest.id, route.path, {}, route.method, 403)).toEqual({ error: 'forbidden', message: 'this needs the chores:write scope' });
+        for (const route of moduleRoutes().filter(route => route.group === 'chores' && route.method === 'GET')) await call(guest.id, route.path, undefined, 'GET', 403);
+      },
       music: async () => {
         app.db.query('INSERT INTO module_grants(user_id,module_id,created_at) VALUES(?,?,?)').run(guest.id, 'music', at);
         const musicWrites = moduleRoutes().filter(route => route.group === 'music' && !route.admin && route.method !== 'GET');
@@ -222,7 +230,7 @@ test('ISC-377: registry GET route walk hides an active guest from family people 
       },
     };
     const writableModules = MODULES.filter((module) => module.routes.some((route) => !route.admin && !['GET', 'HEAD'].includes(route.method)));
-    expect(writableModules.length).toBe(7);
+    expect(writableModules.length).toBe(8);
     expect(Object.keys(fixtures).sort()).toEqual(writableModules.map((module) => module.id).sort());
     for (const module of writableModules) await fixtures[module.id]!();
     expect([...writes].sort(), 'every guest write route has a fixture action or an explicit refusal').toEqual(writeRoutes.map((route) => `${route.method} ${route.path}`).sort());

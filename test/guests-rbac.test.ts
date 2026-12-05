@@ -26,6 +26,7 @@ const MEMBER_NAV = [
   { label: 'The Owlery', glyph: '✉', href: '/owlery', order: 40 },
   { label: "Marauder's Map", glyph: '🗺', href: '/map', order: 60 },
   { label: 'Music', glyph: '♫', href: '/music', order: 61 },
+  { label: 'Chores', glyph: '🧹', href: '/chores', order: 71 },
   { label: 'Tasks', glyph: '✅', href: '/tasks', order: 72 },
   { label: 'Groceries', glyph: '🧺', href: '/grocery', order: 74 },
   { label: 'Pensieve', glyph: '🌀', href: '/pensieve', order: 77 },
@@ -52,6 +53,7 @@ const MEMBER_WIDGETS = {
   music: { room: null },
   pensieve: { status: 'not_connected', asOf: null, total: 0, dayYears: [], years: [] },
   tasks: { day: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), current_part: expect.stringMatching(/^(morning|afternoon|evening)$/), user_id: userId('Nora'), read_aloud: false, items: expect.any(Array) },
+  chores: null,
   grocery: { needs: 0 },
   calendar: {
     date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),

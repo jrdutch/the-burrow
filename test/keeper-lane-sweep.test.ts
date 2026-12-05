@@ -159,6 +159,10 @@ describe('the keeper lane reaches every module’s grown-up gate', () => {
     'POST /api/m/tasks/koin/items/:id/archive → 403',
     'POST /api/m/tasks/koin/requests/:seq/yes → 403',
     'POST /api/m/tasks/koin/requests/:seq/no → 403',
+    // This family's fork: the Home Assistant chore chart answers people only (server/modules/chores).
+    'POST /api/m/chores/approve → 403',
+    'POST /api/m/chores/reject → 403',
+    'POST /api/m/chores/cash-out → 403',
   ];
 
   test('a Keeper-bound token reaches every admin route except Burrow Koin\'s nine phone-only routes', async () => {

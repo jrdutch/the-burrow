@@ -192,7 +192,7 @@ describe('stamps and scroll memory', () => {
       window.addEventListener('popstate', (event) => nav.popped(event, () => {}));
       nav.install({ go });
       go('/owlery'); tab.scrollY = 600;
-      go('/tasks');
+      go('/chores');
       go('/remembrall');
       go('/');
       go('/grocery');

@@ -44,6 +44,8 @@ export const WALL_BLOCK_PLACES: Record<string, readonly WallView[]> = {
   tasks: ['home', 'family'],
   scriptorium: ['home', 'family'],
   map: ['home', 'house'],
+  // The Home Assistant chore chart holds the Tasks card's place on the home board and the FAMILY door's first page.
+  chores: ['home', 'family'],
 };
 
 /** Pat, as the page sees her. */

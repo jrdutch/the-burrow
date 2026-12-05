@@ -61,11 +61,12 @@ export const KEEPER_SCOPES: readonly string[] = [
   'map:keeper', // The Marauder's Map — the mapping and the spells.
   'music:keeper', // Music — each person's home speaker, set by a parent.
   'pensieve:keeper', // Pensieve — who is who in the photos, set by a parent.
+  'chores:keeper', // Chores — reserved: the Home Assistant chart answers people only, never an agent.
 ];
 
 export const PARENTS_ONLY_MODULES: ReadonlySet<string> = new Set();
 // Parents-only always implies family-only, including stale guest grants.
-export const FAMILY_ONLY_MODULES: ReadonlySet<string> = new Set(['music', 'pensieve', 'tasks']);
+export const FAMILY_ONLY_MODULES: ReadonlySet<string> = new Set(['music', 'pensieve', 'tasks', 'chores']);
 
 /** Grants a guest may retain; family-only modules never enter this lane. */
 export function familyGrants(ids: readonly string[]): string[] {

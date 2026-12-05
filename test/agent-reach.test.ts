@@ -76,6 +76,12 @@ const KOIN_PHONE_ONLY = [
   'POST /api/m/tasks/koin/requests/:seq/yes', 'POST /api/m/tasks/koin/requests/:seq/no',
 ];
 const isKoinPhoneOnly = (row: { method: string; path: string }): boolean => KOIN_PHONE_ONLY.includes(`${row.method} ${row.path}`);
+/** This family's fork: the Home Assistant chore chart answers people only, never an agent token (server/modules/chores). */
+const CHORES_PEOPLE_ONLY = [
+  'GET /api/m/chores/state', 'POST /api/m/chores/toggle', 'POST /api/m/chores/claim', 'POST /api/m/chores/redeem',
+  'POST /api/m/chores/approve', 'POST /api/m/chores/reject', 'POST /api/m/chores/cash-out',
+];
+const isChoresPeopleOnly = (row: { method: string; path: string }): boolean => CHORES_PEOPLE_ONLY.includes(`${row.method} ${row.path}`);
 
 /**
  * THE COMPLETENESS PROOF THE FLOOR CANNOT GIVE (2026-09-06).
@@ -193,7 +199,7 @@ describe('the agent-reach audit', () => {
     // (KOIN_PHONE_ONLY), each with its reason above, are the only additional closed routes.
     const closed = result.keeperBlocked.map((row) => `${row.method} ${row.path}`).sort();
     const expected = result.rows
-      .filter(row => isCoreAdmin(row) || isPatAlone(row) || isKoinPhoneOnly(row))
+      .filter(row => isCoreAdmin(row) || isPatAlone(row) || isKoinPhoneOnly(row) || isChoresPeopleOnly(row))
       .map((row) => `${row.method} ${row.path}`)
       .sort();
     expect(expected.length).toBeGreaterThanOrEqual(22);
@@ -208,9 +214,16 @@ describe('the agent-reach audit', () => {
     expect(
       result.keeperBlocked.filter((row) => !isCoreAdmin(row)).map((row) => `${row.method} ${row.path}`).sort(),
     ).toEqual([
+      'GET /api/m/chores/state',
       'PATCH /api/m/tasks/koin/items/:id',
       'POST /api/m/calendar/countdowns/voice',
       'POST /api/m/calendar/events/voice',
+      'POST /api/m/chores/approve',
+      'POST /api/m/chores/cash-out',
+      'POST /api/m/chores/claim',
+      'POST /api/m/chores/redeem',
+      'POST /api/m/chores/reject',
+      'POST /api/m/chores/toggle',
       'POST /api/m/grocery/dinner/voice',
       'POST /api/m/tasks/koin/hand',
       'POST /api/m/tasks/koin/items',
@@ -227,9 +240,16 @@ describe('the agent-reach audit', () => {
         .map((row) => `${row.method} ${row.path} → ${row.keeper}`)
         .sort(),
     ).toEqual([
+      'GET /api/m/chores/state → 403',
       'PATCH /api/m/tasks/koin/items/:id → 403',
       'POST /api/m/calendar/countdowns/voice → 403',
       'POST /api/m/calendar/events/voice → 403',
+      'POST /api/m/chores/approve → 403',
+      'POST /api/m/chores/cash-out → 403',
+      'POST /api/m/chores/claim → 403',
+      'POST /api/m/chores/redeem → 403',
+      'POST /api/m/chores/reject → 403',
+      'POST /api/m/chores/toggle → 403',
       'POST /api/m/grocery/dinner/voice → 403',
       'POST /api/m/tasks/koin/hand → 403',
       'POST /api/m/tasks/koin/items → 403',

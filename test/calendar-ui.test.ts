@@ -557,7 +557,7 @@ describe('The Calendar leaves the rest of the Burrow alone', () => {
     expect(MOBILE_PINNED_HREFS).toEqual([
       '/',
       '/remembrall',
-      '/tasks',
+      '/chores',
       '/owlery',
     ]);
     expect(MOBILE_PINNED_HREFS).not.toContain('/calendar');
