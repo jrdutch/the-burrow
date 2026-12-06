@@ -185,6 +185,40 @@ async function request(url: string, init: RequestInit): Promise<GoogleReply> {
   }
 }
 
+/** A family calendar's whole iCal file is a few hundred KB; anything near this is not one. */
+const ICS_MAX_BYTES = 8 * 1024 * 1024;
+
+/**
+ * A calendar's private iCal address, read as text (`ics.ts` parses it). A GET
+ * through the same transport and the same one budget for headers and body. A
+ * refused link (reset, or wrong) is `auth`; a slow or failing one is `retry`.
+ * The address is a secret and appears in no message.
+ */
+export async function readIcs(url: string): Promise<string> {
+  const controller = new AbortController();
+  const budget = requestTimeout;
+  const started = Date.now();
+  let response: Response;
+  let text: string;
+  try {
+    response = await withDeadline(
+      calendarFetch(url, { method: 'GET', headers: { accept: 'text/calendar' }, redirect: 'follow', signal: controller.signal }),
+      budget,
+      () => controller.abort(),
+    );
+    text = await withDeadline(response.text(), Math.max(1, budget - (Date.now() - started)), () => controller.abort());
+  } catch {
+    throw new GoogleError('retry', 'the calendar’s iCal link did not answer');
+  }
+  if (response.status === 401 || response.status === 403 || response.status === 404) {
+    throw new GoogleError('auth', 'the calendar’s iCal link was refused — it may have been reset; copy the new secret address', response.status);
+  }
+  if (!response.ok) throw new GoogleError('retry', `the calendar’s iCal link answered ${response.status}`, response.status);
+  if (text.length > ICS_MAX_BYTES) throw new GoogleError('other', 'the calendar’s iCal file is too large');
+  if (!text.includes('BEGIN:VCALENDAR')) throw new GoogleError('other', 'the iCal link did not return a calendar');
+  return text;
+}
+
 /** A body that is not a JSON object is `{}` — malformed is not a crash. */
 async function readJson(response: Response): Promise<Record<string, unknown>> {
   try {

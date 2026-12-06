@@ -28,8 +28,10 @@ import {
   getEvent,
   GoogleError,
   listEvents,
+  readIcs,
   type GoogleEvent,
 } from './google.ts';
+import { eventsFromIcs } from './ics.ts';
 import { dayOf, shiftDay, startOfDay, tz } from './time.ts';
 import { FEED_IDS, type CalendarFeedId } from './types.ts';
 import { keepWindow, missingTracked, type Fetched, type KeepInput } from './write/keep.ts';
@@ -280,12 +282,14 @@ export function syncFeed(db: DB, feed: CalendarFeedId, at: number): Promise<Sync
 
 async function runSync(db: DB, feed: CalendarFeedId, at: number): Promise<SyncOutcome> {
   const config = feedConfig(feed);
-  if (!config.configured || !config.refreshToken || !config.calendarId) {
-    return { feed, result: 'dormant' };
-  }
+  if (!config.configured) return { feed, result: 'dormant' };
 
   const row = feedRow(db, feed);
   if (row?.state === 'paused') return { feed, result: 'paused' };
+
+  // No refresh token but a private iCal address: read that instead of the Calendar API.
+  if (!config.refreshToken && config.icsUrl) return runIcsSync(db, feed, config.icsUrl, at);
+  if (!config.refreshToken || !config.calendarId) return { feed, result: 'dormant' };
 
   // Credentials this feed can use, but no client to exchange them at. That is a
   // configuration mistake rather than nothing-configured, so it is named on the
@@ -325,6 +329,29 @@ async function runSync(db: DB, feed: CalendarFeedId, at: number): Promise<SyncOu
       error instanceof GoogleError ? error.message : 'the sync failed unexpectedly';
     const kind = error instanceof GoogleError ? error.kind : 'other';
     if (kind === 'auth' || kind === 'scope') {
+      markDisconnected(db, feed, message, at);
+      return { feed, result: 'disconnected', error: message };
+    }
+    markRetry(db, feed, message, at);
+    return { feed, result: 'retrying', error: message };
+  }
+}
+
+/**
+ * One feed read from its private iCal address (`ics.ts`): the same window, the
+ * same rows, the same atomic replace. A refused link (reset, or wrong) stops
+ * the feed like a revoked grant; anything else retries with backoff.
+ */
+async function runIcsSync(db: DB, feed: CalendarFeedId, url: string, at: number): Promise<SyncOutcome> {
+  try {
+    const window = syncWindow(at);
+    const items = eventsFromIcs(await readIcs(url), window);
+    const rows = items.map((event) => toRow(feed, event)).filter((item): item is EventRow => item !== null);
+    if (!replaceWindow(db, feed, rows, at)) return { feed, result: 'paused' };
+    return { feed, result: 'synced', events: rows.length };
+  } catch (error) {
+    const message = error instanceof GoogleError ? error.message : 'the iCal calendar could not be read';
+    if (error instanceof GoogleError && error.kind === 'auth') {
       markDisconnected(db, feed, message, at);
       return { feed, result: 'disconnected', error: message };
     }

@@ -16,6 +16,7 @@ import type { DB } from '../../db.ts';
 import { guestVisible, maskGuest, nameFor } from '../../lib/guests.ts';
 import { getUser } from '../../actor.ts';
 import type { OAuthClient } from './google.ts';
+import { icsUrlFor } from './ics.ts';
 import { FEED_IDS, type CalendarFeed, type CalendarFeedId, type CalendarFeedState } from './types.ts';
 
 /** A feed whose newest successful sync is older than this is `stale`. */
@@ -43,6 +44,11 @@ export type FeedConfig = {
   username: string | null;
   /** Work only: the label the family uses for that person, e.g. 'Dad'. */
   labelOverride: string | null;
+  /**
+   * The feed's private iCal address (`BURROW_CAL_<FEED>_ICS_URL`), read instead of the Calendar API when
+   * there is no refresh token. Needs no OAuth client and never expires; read-only. A secret: never shown.
+   */
+  icsUrl: string | null;
 };
 
 const DEFAULT_WORK_USERNAME = 'alex';
@@ -108,14 +114,16 @@ export function feedConfig(id: CalendarFeedId): FeedConfig {
   if (id === 'family') {
     const refreshToken = envValue('BURROW_CAL_FAMILY_REFRESH_TOKEN');
     const calendarId = envValue('BURROW_CAL_FAMILY_CALENDAR_ID');
+    const icsUrl = icsUrlFor(id);
     return {
       id,
       refreshToken,
       calendarId,
-      configured: !!refreshToken && !!calendarId,
+      configured: (!!refreshToken && !!calendarId) || !!icsUrl,
       client: oauthClientFor(id),
       username: null,
       labelOverride: null,
+      icsUrl,
     };
   }
   const refreshToken = envValue('BURROW_CAL_WORK_REFRESH_TOKEN');
@@ -123,14 +131,16 @@ export function feedConfig(id: CalendarFeedId): FeedConfig {
   // default here, because 'primary' means "whatever this account's own calendar
   // is" and that is exactly what the work feed wants.
   const calendarId = envValue('BURROW_CAL_WORK_CALENDAR_ID') ?? 'primary';
+  const icsUrl = icsUrlFor(id);
   return {
     id,
     refreshToken,
     calendarId,
-    configured: !!refreshToken && !!calendarId,
+    configured: (!!refreshToken && !!calendarId) || !!icsUrl,
     client: oauthClientFor(id),
     username: envValue('BURROW_CAL_WORK_PERSON') ?? DEFAULT_WORK_USERNAME,
     labelOverride: envValue('BURROW_CAL_WORK_LABEL'),
+    icsUrl,
   };
 }
 
@@ -208,7 +218,8 @@ export function anyConfigured(): boolean {
  * perfectly good refresh token and have nowhere to take it.
  */
 export function liveFeeds(): FeedConfig[] {
-  return feedConfigs().filter(({ configured, client }) => configured && !!client);
+  // An iCal feed needs no OAuth client: it reads its private address directly.
+  return feedConfigs().filter(({ configured, client, refreshToken, icsUrl }) => configured && (!!client || (!refreshToken && !!icsUrl)));
 }
 
 type FeedRow = {
