@@ -434,7 +434,9 @@ export function seedFeeds(db: DB, at: number): void {
       // work feed bound to nobody keeps reporting that first — the binding is
       // the more specific error, and a client that is merely absent is named by
       // its own settings anyway.
-      const missingClient = config.configured && !config.client;
+      // An iCal feed (no refresh token, a private address) needs no client at all.
+      const readsIcs = !config.refreshToken && !!config.icsUrl;
+      const missingClient = config.configured && !config.client && !readsIcs;
       // Seeding runs at process start, which is the human act of restarting the
       // service — so it is also the moment a `disconnected` feed gets one more
       // chance. A pause is a deliberate choice and survives; a connection and

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../server/app.ts';
-import { feedConfig, liveFeeds } from '../server/modules/calendar/feeds.ts';
+import { feedConfig, feedRow, liveFeeds, seedFeeds } from '../server/modules/calendar/feeds.ts';
 import { resetCalendarFetch, setCalendarFetch } from '../server/modules/calendar/google.ts';
 import { eventsFromIcs, icsUrlFor } from '../server/modules/calendar/ics.ts';
 import { syncFeed, syncWindow, toRow } from '../server/modules/calendar/sync.ts';
@@ -177,7 +177,10 @@ describe('an iCal feed in the sync', () => {
       return new Response(ICS, { status: 200, headers: { 'content-type': 'text/calendar' } });
     });
     try {
-      app.db.query("INSERT OR IGNORE INTO calendar_feeds (id, label, state, attempts, updated_at) VALUES ('family', 'Family', 'not_connected', 0, ?)").run(new Date(AT).toISOString());
+      // The real start: seeding must not call an iCal feed "missing its OAuth client".
+      seedFeeds(app.db, AT);
+      expect(feedRow(app.db, 'family')?.state).toBe('not_connected');
+      expect(feedRow(app.db, 'family')?.last_error).toBeNull();
       const outcome = await syncFeed(app.db, 'family', AT);
       expect(outcome).toMatchObject({ feed: 'family', result: 'synced' });
       expect(fetched).toEqual(['https://calendar.google.com/calendar/ical/fam/private-secret/basic.ics']);
