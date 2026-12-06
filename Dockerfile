@@ -1,5 +1,11 @@
 FROM oven/bun:1
 
+# ffmpeg makes the Daily Burrow's moving-photo clips from Immich videos (server/modules/pensieve/motion.ts).
+# It runs only when BURROW_FFMPEG=/usr/bin/ffmpeg is set and Immich is connected.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ffmpeg \
+ && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 COPY package.json bun.lock* ./
