@@ -249,6 +249,19 @@ describe('the Chores module, against a fake Home Assistant', () => {
     }
   });
 
+  test('BURROW_CHORES_NAMES shows a shorter name, still matched by the full one', async () => {
+    const app = await fresh();
+    const before = process.env.BURROW_CHORES_NAMES;
+    process.env.BURROW_CHORES_NAMES = JSON.stringify({ maya: 'May' });
+    try {
+      const board = (await (await wall(app, '/chores/board')).json()) as { people: { name: string }[] };
+      expect(board.people.map((p) => p.name)).toEqual(['Alex', 'May', 'Leo']);
+    } finally {
+      if (before === undefined) delete process.env.BURROW_CHORES_NAMES; else process.env.BURROW_CHORES_NAMES = before;
+      app.db.close();
+    }
+  });
+
   test('Home Assistant down: the wall board says so instead of failing the panel', async () => {
     const app = await fresh();
     setChoreSourceForTests(liveSourceForTests((async () => { throw new Error('down'); }) as unknown as typeof fetch));

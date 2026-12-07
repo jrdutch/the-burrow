@@ -116,9 +116,26 @@ function overrides(): Record<string, string> {
   }
 }
 
+/**
+ * `BURROW_CHORES_NAMES`: a JSON object of username to the shorter name the chore chart shows
+ * ({"zechariah":"Zech"}), for a name too long for its ring. Matching still uses the full name.
+ */
+function choreNicknames(): Record<string, string> {
+  const raw = process.env.BURROW_CHORES_NAMES?.trim();
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    return Object.fromEntries(Object.entries(parsed).filter(([, v]) => typeof v === 'string' && v.trim()).map(([k, v]) => [k, (v as string).trim()]));
+  } catch {
+    return {};
+  }
+}
+
 /** Every Burrow person who has a place on the chore chart, in the family's order. */
 export function linksFor(db: DB, data: ChoreData): Link[] {
   const by = overrides();
+  const nicknames = choreNicknames();
   const out: Link[] = [];
   const used = new Set<string>();
   for (const person of family(db)) {
@@ -128,7 +145,8 @@ export function linksFor(db: DB, data: ChoreData): Link[] {
       : data.members.find((m) => fold(m.name) === fold(person.name));
     if (!member || used.has(member.id)) continue;
     used.add(member.id);
-    out.push({ person, member });
+    const shown = nicknames[person.username];
+    out.push({ person: shown ? { ...person, name: shown } : person, member });
   }
   // Demo chart, real family: nobody's name matches, so the children take the demo's places in order.
   if (out.length === 0 && choreSource()?.mode === 'demo') {
