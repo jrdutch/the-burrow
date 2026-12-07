@@ -25,6 +25,8 @@ The Docker build runs this by itself whenever the file is there.
     { "id": "living", "label": "Living Room", "polygon": [[x, y], ...] },
     { "id": "backyard", "label": "Backyard", "outside": true, "polygon": [...] }
   ],
+  "walls": [[x0, y0, x1, y1], ...],   // optional: the walls as drawn (open plans, closets); else every room edge is a wall
+  "windows": [[x0, y0, x1, y1], ...], // optional
   "doors": [
     { "at": [x, y], "width": 2.6, "into": "kitchen" },   // a door swinging into a room (width in feet)
     { "at": [x, y], "width": 6, "open": true }           // an opening with no door

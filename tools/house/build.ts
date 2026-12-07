@@ -50,7 +50,14 @@ type HouseSpec = {
   origin: Pt;
   floorName: string;
   rooms: RoomSpec[];
+  /**
+   * The walls as drawn on the floorplan, each [x0, y0, x1, y1] running straight across or down.
+   * Without them every indoor room's edges are walls, which cannot show an open plan or a closet.
+   */
+  walls?: [number, number, number, number][];
   doors: Door[];
+  /** Windows, each [x0, y0, x1, y1] along a wall. */
+  windows?: [number, number, number, number][];
   areas: { id: string; label: string }[];
   devices: Record<string, Device[]>;
   /** Rooms the portal leaves unnamed (a hall). */
@@ -161,23 +168,43 @@ function mergeWalls(segs: Seg[]): Seg[] {
   }
   return out;
 }
-let walls = mergeWalls(indoor.flatMap((r) => edges(r.poly)));
+const drawnWalls: Seg[] | undefined = spec.walls?.map(([x0, y0, x1, y1]) => {
+  if (y0 === y1) return { o: 'h' as const, at: y0, a: Math.min(x0, x1), b: Math.max(x0, x1) };
+  if (x0 === x1) return { o: 'v' as const, at: x0, a: Math.min(y0, y1), b: Math.max(y0, y1) };
+  throw new Error(`walls run straight across or down: ${x0},${y0} → ${x1},${y1}`);
+});
+let walls = mergeWalls(drawnWalls ?? indoor.flatMap((r) => edges(r.poly)));
+
+/** Take the span [a, b] out of the wall under it; the wall that was cut. */
+function cut(at: Pt, a: number, b: number, what: string): Seg {
+  const [x, y] = at;
+  const wall = walls.find((w) => (w.o === 'h'
+    ? Math.abs(w.at - y) <= TOL * 2 && x > w.a && x < w.b
+    : Math.abs(w.at - x) <= TOL * 2 && y > w.a && y < w.b));
+  if (!wall) throw new Error(`no wall under the ${what} at ${x},${y}`);
+  const lo = Math.max(wall.a, a); const hi = Math.min(wall.b, b);
+  walls = walls.filter((w) => w !== wall);
+  if (lo - wall.a > 1) walls.push({ ...wall, b: lo });
+  if (wall.b - hi > 1) walls.push({ ...wall, a: hi });
+  return { ...wall, a: lo, b: hi };
+}
+const panes: Seg[] = (spec.windows ?? []).map(([x0, y0, x1, y1]) => {
+  const h = y0 === y1;
+  return cut([(x0 + x1) / 2, (y0 + y1) / 2], h ? Math.min(x0, x1) : Math.min(y0, y1), h ? Math.max(x0, x1) : Math.max(y0, y1), 'window');
+});
 
 // Doorways cut the wall they sit on; a door's leaf swings into the room it names.
 type Swing = { hinge: Pt; from: Pt; to: Pt; r: number };
 const swings: Swing[] = [];
+const doorways: Seg[] = [];
 for (const door of spec.doors) {
   const [x, y] = door.at;
   const half = door.width * spec.unitsPerFoot / 2;
-  const wall = walls.find((w) => (w.o === 'h'
-    ? Math.abs(w.at - y) <= TOL * 2 && x > w.a && x < w.b
-    : Math.abs(w.at - x) <= TOL * 2 && y > w.a && y < w.b));
-  if (!wall) throw new Error(`no wall under the door at ${x},${y}`);
-  const along = wall.o === 'h' ? x : y;
-  const a = Math.max(wall.a, along - half); const b = Math.min(wall.b, along + half);
-  walls = walls.filter((w) => w !== wall);
-  if (a - wall.a > 1) walls.push({ ...wall, b: a });
-  if (wall.b - b > 1) walls.push({ ...wall, a: b });
+  const probeWall = walls.find((w) => (w.o === 'h' ? Math.abs(w.at - y) <= TOL * 2 && x > w.a && x < w.b : Math.abs(w.at - x) <= TOL * 2 && y > w.a && y < w.b));
+  const along = probeWall?.o === 'v' ? y : x;
+  const wall = cut(door.at, along - half, along + half, 'door');
+  doorways.push(wall);
+  const { a, b } = wall;
   if (door.open || !door.into) continue;
   const room = rooms.find((r) => r.id === door.into);
   if (!room) throw new Error(`door into unknown room ${door.into}`);
@@ -199,6 +226,10 @@ walls.forEach((w, i) => {
   const d = w.o === 'h' ? `M${cx(w.a)} ${cy(w.at)}L${cx(w.b)} ${cy(w.at)}` : `M${cx(w.at)} ${cy(w.a)}L${cx(w.at)} ${cy(w.b)}`;
   ink.push({ tag: 'path', d, tone: 'wall', w: WALL_W, cap: 'square', wall: `f1-wall-${i + 1}`, main: true, at: w.o === 'h' ? cy(w.at) : cy(w.a) });
 });
+for (const p of panes) {
+  const d = p.o === 'h' ? `M${cx(p.a)} ${cy(p.at)}L${cx(p.b)} ${cy(p.at)}` : `M${cx(p.at)} ${cy(p.a)}L${cx(p.at)} ${cy(p.b)}`;
+  ink.push({ tag: 'path', d, tone: 'window', w: 2.5, at: p.o === 'h' ? cy(p.at) : cy(p.a) });
+}
 for (const s of swings) {
   // the arc from the free jamb round to the leaf's open end (the form marks.ts reads back)
   const sweep = ((s.from[0] - s.hinge[0]) * (s.to[1] - s.hinge[1]) - (s.from[1] - s.hinge[1]) * (s.to[0] - s.hinge[0])) > 0 ? 1 : 0;
@@ -210,7 +241,8 @@ for (const s of swings) {
 for (const room of rooms.filter((r) => r.outside)) {
   for (const e of edges(room.poly)) {
     const covered = (t: number) => walls.some((w) => w.o === e.o && Math.abs(w.at - e.at) <= TOL && t >= w.a - TOL && t <= w.b + TOL)
-      || indoor.some((r) => edges(r.poly).some((f) => f.o === e.o && Math.abs(f.at - e.at) <= TOL && t >= f.a && t <= f.b));
+      || [...panes, ...doorways].some((w) => w.o === e.o && Math.abs(w.at - e.at) <= TOL && t >= w.a - TOL && t <= w.b + TOL)
+      || (!drawnWalls && indoor.some((r) => edges(r.poly).some((f) => f.o === e.o && Math.abs(f.at - e.at) <= TOL && t >= f.a && t <= f.b)));
     const dash = 10 / k; const gap = 7 / k;
     for (let t = e.a; t < e.b; t += dash + gap) {
       const u = Math.min(e.b, t + dash);
