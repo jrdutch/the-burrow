@@ -54,6 +54,9 @@ import {
   type DeviceControlIdentity,
 } from './ownership.ts';
 import { roomsWithSomeone } from './presence.ts';
+import { HOUSE_DOGS } from './house.ts';
+import { MAP_PLAN } from './plan.ts';
+import { planFloors } from './plan-types.ts';
 import { AREAS, ROOMS } from './rooms.ts';
 import {
   houseDisplayName,
@@ -61,7 +64,7 @@ import {
   seedMapEntities,
 } from './seed.ts';
 
-const FLOORS = ([1, 2] as const).map((floor) => ({
+const FLOORS = planFloors(MAP_PLAN).map((floor) => ({
   floor,
   rooms: ROOMS.filter((room) => room.floor === floor).map(
     ({ floor: _floor, ...room }) => room,
@@ -70,21 +73,7 @@ const FLOORS = ([1, 2] as const).map((floor) => ({
 
 const MOTION_RECENT_MS = 30_000;
 const DOG_RESTING_MS = 20 * 60 * 1_000;
-export const DOG_SENSOR_ROOMS = {
-  dining: 'dining',
-  dining2: 'dining',
-  front_door: 'entry',
-  backyard: null,
-  stairs: 'stairs1',
-  hallway_1: 'hallway',
-  hallway_2: 'hallway',
-  littles_room: 'kids-1',
-  kids_room_1: 'kids-1',
-  kids_room_2: 'kids-2',
-  kitchen: 'kitchen',
-  playroom: 'playroom',
-  study: 'study',
-} as const satisfies Record<string, string | null>;
+export const DOG_SENSOR_ROOMS: Readonly<Record<string, string | null>> = HOUSE_DOGS?.sensorRooms ?? {};
 const PANEL_ACTOR = {
   kind: 'agent',
   id: 'panel',
@@ -579,7 +568,8 @@ function dogPresence(
   db: DB,
   client: HomeAssistantClient | undefined,
   at: Date,
-): { room: string; at: string | null; mode: 'awake' | 'resting' | 'den' } {
+): { room: string; at: string | null; mode: 'awake' | 'resting' | 'den' } | null {
+  if (!HOUSE_DOGS) return null;
   const seenAt = at.toISOString();
   const activeRooms = new Set(
     Object.entries(DOG_SENSOR_ROOMS).flatMap(([camera, room]) =>
@@ -613,7 +603,7 @@ function dogPresence(
         LIMIT 1`,
     )
     .get();
-  if (!latest) return { room: 'living', at: null, mode: 'den' };
+  if (!latest) return { room: HOUSE_DOGS.den, at: null, mode: 'den' };
   return {
     room: latest.room,
     at: latest.at,

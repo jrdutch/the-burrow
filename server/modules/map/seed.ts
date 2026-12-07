@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DB } from '../../db.ts';
 import type { HAState } from './ha.ts';
+import { HOUSE_AREA_ROOMS, HOUSE_SPOTS } from './house.ts';
 import { ROOMS, type MapRoom } from './rooms.ts';
 import { reprojectMapEntity } from './placement-migration.ts';
 
@@ -56,32 +57,7 @@ const DOOR_CLASSES = new Set([
 ]);
 const MOTION_CLASSES = new Set(['motion', 'occupancy']);
 
-const AREA_ROOMS: Readonly<Record<string, string>> = {
-  kitchen: 'kitchen',
-  living_room: 'living',
-  dining_room: 'dining',
-  entry: 'entry',
-  guest_bathroom: 'guest-bath',
-  pantry: 'pantry',
-  study: 'study',
-  porch: 'porch',
-  front_porch: 'porch',
-  garage: 'garage',
-  stairs: 'stairs1',
-  hallway: 'hallway',
-  upstairs_hall: 'hallway',
-  master_bedroom: 'master',
-  primary_bedroom: 'master',
-  master_bathroom: 'master-bath',
-  primary_bath: 'master-bath',
-  kids_room_1: 'kids-1',
-  kids_room_2: 'kids-2',
-  family_bath: 'bath',
-  kid_bathroom: 'bath',
-  laundry: 'laundry',
-  playroom: 'playroom',
-  g: 'master',
-};
+const AREA_ROOMS: Readonly<Record<string, string>> = HOUSE_AREA_ROOMS;
 
 const ROOM_BY_ID: ReadonlyMap<string, MapRoom> = new Map(
   ROOMS.map((room) => [room.id, room]),
@@ -127,39 +103,19 @@ function areaByEntity(areas: HAAreas): Map<string, string | null> {
   return out;
 }
 
-function cameraPlacement(entityId: string): Placement | undefined {
+/** A fixed spot from the house (HOUSE_SPOTS): a whole entity id for any device, an object id pattern for a camera. */
+function spotPlacement(entityId: string, kind: MapKind): Placement | undefined {
   const objectId = entityId.slice(entityId.indexOf('.') + 1);
-  if (objectId === 'starter_porch' || objectId.startsWith('starter_porch_')) {
-    return { room: 'porch', floor: 1, x: 52, y: 91 };
-  }
-  if (objectId === 'backyard' || objectId.startsWith('backyard_')) {
-    return { room: 'porch', floor: 1, x: 80, y: 91 };
-  }
-  if (objectId === 'starter_kitchen' || objectId.startsWith('starter_kitchen_')) {
-    return { room: 'kitchen', floor: 1, x: 38, y: 16 };
-  }
-  if (objectId.startsWith('starter_dining') || objectId.startsWith('dining')) {
-    return { room: 'dining', floor: 1, x: 24, y: 32 };
-  }
-  if (objectId === 'starter_stairs' || objectId.startsWith('starter_stairs_')) {
-    return { room: 'stairs1', floor: 1, x: 80, y: 59 };
-  }
-  if (objectId === 'starter_entry' || objectId.startsWith('starter_entry_')) {
-    return { room: 'entry', floor: 1, x: 52, y: 80 };
-  }
-  if (objectId === 'starter_hallway' || objectId.startsWith('starter_hallway_')) {
-    return { room: 'hallway', floor: 2, x: 52, y: 80 };
-  }
-  if (
-    objectId === 'kids_room_1'
-    || objectId.startsWith('kids_room_1_')
-  ) {
-    return { room: 'kids-1', floor: 2, x: 28, y: 48 };
-  }
-  if (objectId === 'playroom' || objectId.startsWith('playroom_') || objectId === 'study' || objectId.startsWith('study_')) {
-    return { room: 'playroom', floor: 2, x: 34, y: 80 };
-  }
-  return undefined;
+  const spot = HOUSE_SPOTS.find(({ match }) => {
+    if (match.includes('.')) return match === entityId;
+    if (kind !== 'camera') return false;
+    if (match.endsWith('*')) return objectId.startsWith(match.slice(0, -1));
+    return objectId === match || objectId.startsWith(`${match}_`);
+  });
+  if (!spot) return undefined;
+  const room = ROOM_BY_ID.get(spot.room);
+  if (!room) throw new Error(`map spot names unknown room ${spot.room}`);
+  return { room: room.id, floor: room.floor, x: spot.x, y: spot.y };
 }
 
 function stableHash(value: string): number {
@@ -242,10 +198,8 @@ export function seedMapEntities(
       const kind = deriveMapKind(state);
       if (!kind) continue;
       result.eligible += 1;
-      const placement = kind === 'camera'
-        ? cameraPlacement(state.entity_id)
-          ?? areaPlacement(entityAreas.get(state.entity_id), state.entity_id)
-        : areaPlacement(entityAreas.get(state.entity_id), state.entity_id);
+      const placement = spotPlacement(state.entity_id, kind)
+        ?? areaPlacement(entityAreas.get(state.entity_id), state.entity_id);
 
       const changes = insert.run(
         state.entity_id,

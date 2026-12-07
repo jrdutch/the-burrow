@@ -751,11 +751,12 @@ export type MapLiveState = {
     rooms: MapRoom[];
   }[];
   devices: MapDevice[];
+  /** null in a house with no dogs on its Map. */
   dogs: {
     room: string;
     at: string | null;
     mode: 'awake' | 'resting' | 'den';
-  };
+  } | null;
   roomArt: Record<string, MapRoomArt>;
   spells: MapSpell[];
   spellZones: MapSpellZone[];

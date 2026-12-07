@@ -12,6 +12,8 @@ COPY package.json bun.lock* ./
 RUN bun install --frozen-lockfile
 
 COPY . .
+# A family's own house (data/house.local.json, gitignored) replaces the sample house's Map before the build.
+RUN if [ -f data/house.local.json ]; then bun tools/house/build.ts data/house.local.json; fi
 RUN bun run build && mkdir -p /app/var && chown -R bun:bun /app && chmod 0777 /app/var
 
 ENV NODE_ENV=production

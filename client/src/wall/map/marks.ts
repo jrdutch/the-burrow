@@ -13,6 +13,7 @@
 import type { MapDevice, MapPanelBlock, MapRoom } from '../../api.ts';
 import { MAP_HOUSE_BOX } from '../../screens/map-house.ts';
 import { MAP_PLAN } from '../../../../server/modules/map/plan.ts';
+import { HOUSE_DOGS, HOUSE_HAND_ROOMS } from '../../../../server/modules/map/house.ts';
 import { WALL_MAP_MIN_MARK_GAP, WALL_MAP_MIN_NAME_PX, WALL_MAP_MIN_TEXT_PX, type WallMapOrientation } from './contract.ts';
 import { PLAN_INK, type PlanInkShape } from './plan-ink.ts';
 
@@ -715,7 +716,7 @@ const PLAN_FURNITURE: Partial<Record<1 | 2, { points: Point[]; width: number; cl
 function planFurniture(floor: 1 | 2) {
   const cached = PLAN_FURNITURE[floor];
   if (cached) return cached;
-  const walked = (MAP_PLAN.furniture[floor] as readonly { kind: string; x: number; z: number }[])
+  const walked = (MAP_PLAN.furniture[floor] ?? [])
     .filter((f) => WALKED_KINDS.has(f.kind))
     .map((f) => ({ x: (f.x - MAP_PLAN.canvas.minX) * MAP_PLAN.canvas.scale, y: (f.z - MAP_PLAN.canvas.minZ) * MAP_PLAN.canvas.scale }));
   const pieces = new Map<string, { points: Point[]; width: number; closed: boolean }[]>();
@@ -833,7 +834,7 @@ for (const px of [...Object.values(LABEL_PX), TEMP_PX]) {
 for (const px of [BADGE_PX, RIBBON_PX, MARK_WORD_PX]) {
   if (px < WALL_MAP_MIN_TEXT_PX) throw new Error(`a Map text size under ${WALL_MAP_MIN_TEXT_PX} px`);
 }
-const GIRLS_ROOMS = new Set(['kids-1', 'kids-2', 'playroom']);
+const GIRLS_ROOMS = new Set(HOUSE_HAND_ROOMS);
 
 export type RoomLabel = {
   room: string;
@@ -1067,7 +1068,7 @@ export type DogSpot = { room: string; roomLabel: string; floor: 1 | 2; x: number
 export function dogSpot(state: MapPanelBlock, floor: 1 | 2, g: FloorGeometry, avoid: readonly Box[], touch: readonly Box[] = [], prefer: Point | null = null): DogSpot | null {
   const dogs = state.dogs as { room: string | null; mode: 'awake' | 'resting' | 'den' } | undefined;
   if (!dogs) return null;
-  const roomId = dogs.mode === 'den' ? 'living' : dogs.room;
+  const roomId = dogs.mode === 'den' ? HOUSE_DOGS?.den ?? dogs.room : dogs.room;
   if (!roomId) return null;
   const room = state.floors.find((f) => f.floor === floor)?.rooms.find((r) => r.id === roomId);
   const rect = roomRect(g, roomId);

@@ -1846,7 +1846,9 @@ describe('smooth (ISC-22; Alex, 2026-11-23: "it is slow to open and it\'s not sm
   test('once the ink rests, the shell lays out the folded floors ahead of a fold', () => {
     const shell = source('client/src/wall/map/WallMap.tsx');
     expect(shell).toMatch(/if \(ink !== 'rest' \|\| fold\.folded\) return;/);
-    expect(shell).toMatch(/layoutFloor\(latest\.current, floor, WALL_MAP_SIDE_BOX\.width, WALL_MAP_SIDE_BOX\.height, 'sideways'\)/);
+    expect(shell).toMatch(/layoutFloor\(latest\.current, floor, WALL_MAP_SIDE_BOX\.width, WALL_MAP_SIDE_BOX\.height, WALL_MAP_SIDE_TURN\)/);
+    // the sample house is taller than wide, so its folded floor still turns sideways
+    expect(shellModule.WALL_MAP_SIDE_TURN).toBe('sideways');
     expect(shell).toMatch(/clearTimeout/);
   });
 });

@@ -271,7 +271,7 @@ function MiniFloor({
   assetSources?: Partial<Record<1 | 2, string>>;
   onExpand: (opener: HTMLButtonElement) => void;
 }) {
-  const floorName = floor.floor === 1 ? 'First floor' : 'Second floor';
+  const floorName = floors.length === 1 ? 'The house' : floor.floor === 1 ? 'First floor' : 'Second floor';
   const visibleDevices = devices.filter((device) => (
     isMapTopDevice(device) && device.x !== null && device.y !== null
   ));
@@ -287,7 +287,7 @@ function MiniFloor({
       <span className="map-panel-mini-plan" data-map-floor={floor.floor} style={{ aspectRatio: `${MAP_HOUSE_BOX.w} / ${MAP_HOUSE_BOX.h}` }}>
         <span className="map-panel-mini-canvas" style={houseCanvasStyle(MAP_PLAN.canvas)}>
         <img
-          src={assetSources?.[floor.floor] ?? MAP_PLAN.floors[floor.floor].image}
+          src={assetSources?.[floor.floor] ?? MAP_PLAN.floors[floor.floor]?.image}
           alt=""
           width={MAP_PLAN.canvas.width}
           height={MAP_PLAN.canvas.height}
@@ -357,13 +357,15 @@ function MiniFloor({
               <MapDeviceGlyph kind={device.kind} />
             </span>
           ))}
-        <MapDogPair
-          dogs={dogs}
-          floors={floors}
-          roomArt={roomArt}
-          floor={floor.floor}
-          compact
-        />
+        {dogs ? (
+          <MapDogPair
+            dogs={dogs}
+            floors={floors}
+            roomArt={roomArt}
+            floor={floor.floor}
+            compact
+          />
+        ) : null}
         </span>
       </span>
     </button>

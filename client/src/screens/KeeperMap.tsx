@@ -27,6 +27,7 @@ import { kept } from '../kept.ts';
 import { MapDeviceGlyph } from './Map.tsx';
 import { MapRoomFlapShell, roomDeviceCoords } from './Map.tsx';
 import { MAP_PLAN } from '../../../server/modules/map/plan.ts';
+import { planFloors } from '../../../server/modules/map/plan-types.ts';
 import { MAP_HOUSE_BOX, houseCanvasStyle, type HouseBox } from './map-house.ts';
 
 type FloorNumber = 1 | 2;
@@ -70,8 +71,9 @@ export const keeperMarkerStyle = (point: MapPoint): MarkerStyle => ({
   touchAction: 'none',
 });
 
+const KEEPER_FLOORS = planFloors(MAP_PLAN);
 const floorName = (floor: FloorNumber): string => (
-  floor === 1 ? 'first' : 'second'
+  KEEPER_FLOORS.length === 1 ? 'house' : floor === 1 ? 'first' : 'second'
 );
 
 function clampMapCoordinate(value: number): number {
@@ -877,8 +879,8 @@ export function KeeperMapEditor({
         {notice}
       </p>
 
-      <div className="ad-map-floor-picker" role="group" aria-label="Map floor">
-        {([1, 2] as const).map((floor) => (
+      {KEEPER_FLOORS.length > 1 ? <div className="ad-map-floor-picker" role="group" aria-label="Map floor">
+        {KEEPER_FLOORS.map((floor) => (
           <button
             key={floor}
             type="button"
@@ -888,7 +890,7 @@ export function KeeperMapEditor({
             {floor === 1 ? 'First floor' : 'Second floor'}
           </button>
         ))}
-      </div>
+      </div> : null}
 
       <div className="card ad-card ad-map-filter">
         <label className="ad-field ad-map-filter-search">
@@ -962,7 +964,7 @@ export function KeeperMapEditor({
         >
           <div className="ad-map-plan-canvas" style={houseCanvasStyle(MAP_PLAN.canvas)}>
           <img
-            src={assetSources?.[selectedFloor] ?? MAP_PLAN.floors[selectedFloor].image}
+            src={assetSources?.[selectedFloor] ?? MAP_PLAN.floors[selectedFloor]?.image}
             alt={`Illustrated ${floorName(selectedFloor)} floor map. Rooms: ${
               selected?.rooms.map((room) => room.label).join(', ') ?? ''
             }.`}

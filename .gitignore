@@ -24,6 +24,8 @@ var/
 
 # Personal family roster (kept untracked so public GitHub forks never commit real children's names, birthdays, or PINs)
 data/family.local.json
+# a family's own floorplan and device names (tools/house/build.ts); the Docker build reads it, git never does
+data/house.local.json
 
 # Anki runtime roots in this checkout. Production roots live outside the repo;
 # custom development paths belong under sidecar/ or var/, never client/.

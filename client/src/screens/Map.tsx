@@ -38,6 +38,7 @@ import {
 import { MapMusicModal } from './MapMusic.tsx';
 import { MapDinner } from './MapDinner.tsx';
 import { MAP_PLAN } from '../../../server/modules/map/plan.ts';
+import { HOUSE_DOGS, HOUSE_FLOOR_NAMES, HOUSE_LABEL_SIZES, HOUSE_OUTSIDE_ROOMS, HOUSE_UNNAMED_ROOMS } from '../../../server/modules/map/house.ts';
 import {
   MAP_HOUSE_BOX,
   houseCanvasStyle,
@@ -207,7 +208,7 @@ export type MapDogTarget = MapRoomCoordinates & {
   room: string;
   roomLabel: string;
   floor: 1 | 2;
-  mode: MapLiveState['dogs']['mode'];
+  mode: NonNullable<MapLiveState['dogs']>['mode'];
   sleeping: boolean;
 };
 export type MapDogFloorTransfer = {
@@ -247,7 +248,8 @@ export function resolveMapDogTarget(
   floors: MapLiveState['floors'],
   roomArt: MapLiveState['roomArt'],
 ): MapDogTarget | null {
-  const roomId = dogs.mode === 'den' ? 'living' : dogs.room;
+  if (!dogs) return null;
+  const roomId = dogs.mode === 'den' ? HOUSE_DOGS?.den ?? dogs.room : dogs.room;
   for (const floor of floors) {
     const room = floor.rooms.find((candidate) => candidate.id === roomId);
     const crop = roomArt[roomId]?.crop;
@@ -573,58 +575,64 @@ const scribbleAt = (x: number, z: number) => ({
   y: (z - canvas.minZ) * canvas.scale,
 });
 const scribbleOpening = (floor: 1 | 2, id: string, dx = 0, dz = 0) => {
-  const opening = MAP_PLAN.openings[floor].find((item) => item.id === id);
-  if (!opening) throw new Error(`Missing Map scribble opening: ${id}`);
-  return scribbleAt(opening.x + dx, opening.z + dz);
+  const opening = MAP_PLAN.openings?.[floor]?.find((item) => item.id === id);
+  return opening ? scribbleAt(opening.x + dx, opening.z + dz) : undefined;
 };
-const scribbleFurniture = (floor: 1 | 2, id: string) => {
-  const furniture = MAP_PLAN.furniture[floor].find((item) => item.id === id);
-  if (!furniture) throw new Error(`Missing Map scribble furniture: ${id}`);
-  return furniture;
-};
+const scribbleFurniture = (floor: 1 | 2, id: string) =>
+  MAP_PLAN.furniture[floor]?.find((item) => item.id === id);
 // dx/dz shift a scribble from its room's center in metres; the text starts at
 // its anchor and runs right, so a room name shifts left to sit centred.
-const scribbleRoom = (id: keyof typeof MAP_PLAN.rooms, dx = 0, dz = 0) => ({
-  x: MAP_PLAN.rooms[id].center.x + dx * canvas.scale,
-  y: MAP_PLAN.rooms[id].center.y + dz * canvas.scale,
-});
+const scribbleRoom = (id: string, dx = 0, dz = 0) => {
+  const room = MAP_PLAN.rooms[id];
+  return room ? { x: room.center.x + dx * canvas.scale, y: room.center.y + dz * canvas.scale } : undefined;
+};
 const tvBookcase = scribbleFurniture(1, 'bookcase');
 const coffeeRun = scribbleFurniture(1, 'kitchen-l-counter');
 const diningTable = scribbleFurniture(1, 'dining');
 
+/** A scribble whose anchor this house has: the sample house's notes, written only where it can place them. */
+function scribble(text: string, at: { x: number; y: number } | undefined, extra: Partial<MapScribble> = {}): MapScribble[] {
+  return at ? [{ text, ...at, ...extra }] : [];
+}
+
 export const MAP_SCRIBBLES: Record<1 | 2, readonly MapScribble[]> = {
   1: [
-    { text: 'Sony TV', ...scribbleAt(tvBookcase.x, tvBookcase.z), rotate: -90 },
-    { text: 'coffee', ...scribbleAt(coffeeRun.x + coffeeRun.w / 2 - .225,
-      coffeeRun.z + coffeeRun.d / 2 - .4) },
-    { text: 'front door', ...scribbleOpening(1, 'front_door', 0, -.45) },
-    { text: 'back door', ...scribbleOpening(1, 'bay_door', 0, .45) },
-    { text: 'garage door', ...scribbleOpening(1, 'garage_doorway', -.45, .4), onParch: true },
-    { text: 'entry', ...scribbleRoom('entry', -.55, -.15), rotate: -3 },
+    ...scribble('Sony TV', tvBookcase && scribbleAt(tvBookcase.x, tvBookcase.z), { rotate: -90 }),
+    ...scribble('coffee', coffeeRun && scribbleAt(coffeeRun.x + coffeeRun.w / 2 - .225,
+      coffeeRun.z + coffeeRun.d / 2 - .4)),
+    ...scribble('front door', scribbleOpening(1, 'front_door', 0, -.45)),
+    ...scribble('back door', scribbleOpening(1, 'bay_door', 0, .45)),
+    ...scribble('garage door', scribbleOpening(1, 'garage_doorway', -.45, .4), { onParch: true }),
+    ...scribble('entry', scribbleRoom('entry', -.55, -.15), { rotate: -3 }),
   ],
-  2: [{ text: 'hallway', ...scribbleRoom('hallway', -.6, -.15), rotate: -2 }],
+  2: [...scribble('hallway', scribbleRoom('hallway', -.6, -.15), { rotate: -2 })],
 };
 
 // Painted-floor label positions. These move only the printed names; room
 // polygons, device coordinates, crops, and touch regions stay on the plan.
-const labelAt = scribbleAt;
-export const MAP_ROOM_LABEL_OVERRIDES: Record<string, { x: number; y: number; rotate?: number; size?: 'tight' | 'tiny'; lines?: readonly string[] }> = {
-  dining: { ...labelAt(diningTable.x, diningTable.z), size: 'tight' },
-  kitchen: { ...MAP_PLAN.rooms.kitchen.center },
-  living: { ...MAP_PLAN.rooms.living.center },
-  study: { ...MAP_PLAN.rooms.study.center },
-  pantry: { ...MAP_PLAN.rooms.pantry.center, size: 'tight' },
-  'guest-bath': { ...MAP_PLAN.rooms['guest-bath'].center, size: 'tiny' },
-  stairs1: { ...MAP_PLAN.rooms.stairs1.center, size: 'tight' },
-  master: { ...MAP_PLAN.rooms.master.center },
-  'master-bath': { ...MAP_PLAN.rooms['master-bath'].center },
-  'kids-1': { ...MAP_PLAN.rooms['kids-1'].center, size: 'tight' },
-  laundry: { ...MAP_PLAN.rooms.laundry.center, size: 'tiny' },
-  bath: { ...MAP_PLAN.rooms.bath.center, size: 'tiny', lines: ['Family', 'Bath'] },
-  playroom: { ...MAP_PLAN.rooms.playroom.center, size: 'tight' },
-  'kids-2': { ...MAP_PLAN.rooms['kids-2'].center },
-  stairs2: { ...MAP_PLAN.rooms.stairs2.center, size: 'tight' },
-};
+// The sample house's own tweaks, kept only for rooms this house has.
+type LabelOverride = { x: number; y: number; rotate?: number; size?: 'tight' | 'tiny'; lines?: readonly string[] };
+const SAMPLE_LABEL_HINTS: readonly [string, Omit<LabelOverride, 'x' | 'y'>][] = [
+  ['kitchen', {}], ['living', {}], ['study', {}], ['pantry', { size: 'tight' }],
+  ['guest-bath', { size: 'tiny' }], ['stairs1', { size: 'tight' }], ['master', {}],
+  ['master-bath', {}], ['kids-1', { size: 'tight' }], ['laundry', { size: 'tiny' }],
+  ['bath', { size: 'tiny', lines: ['Family', 'Bath'] }], ['playroom', { size: 'tight' }],
+  ['kids-2', {}], ['stairs2', { size: 'tight' }],
+];
+export const MAP_ROOM_LABEL_OVERRIDES: Record<string, LabelOverride> = Object.fromEntries([
+  ...(diningTable && MAP_PLAN.rooms.dining
+    ? [['dining', { ...scribbleAt(diningTable.x, diningTable.z), size: 'tight' as const }]]
+    : []),
+  ...SAMPLE_LABEL_HINTS.flatMap(([id, hint]) => {
+    const room = MAP_PLAN.rooms[id];
+    return room ? [[id, { ...room.center, ...hint }]] : [];
+  }),
+  // the house's own small rooms (a drawn house says which)
+  ...Object.entries(HOUSE_LABEL_SIZES).flatMap(([id, size]) => {
+    const room = MAP_PLAN.rooms[id];
+    return room ? [[id, { ...room.center, size }]] : [];
+  }),
+]);
 
 const position = (x: number, y: number): MapPosition => ({
   '--map-x': x,
@@ -1004,12 +1012,12 @@ export function FloorPlan({
   });
   const fans = (pinBounds ? fitMapPins(pins, pinBounds) : null) ?? fanMapPins(pins, MAP_FLOOR_PIN_GAP);
   const roomLabels = floor.rooms.filter(
-    (room) => room.id !== 'entry' && room.id !== 'hallway',
+    (room) => !HOUSE_UNNAMED_ROOMS.includes(room.id),
   );
 
   return (
     <section className="map-floor">
-      <h2>{floor.floor === 1 ? 'The First Floor' : 'The Second Floor'}</h2>
+      <h2>{HOUSE_FLOOR_NAMES[2] === undefined ? HOUSE_FLOOR_NAMES[1] : floor.floor === 1 ? 'The First Floor' : 'The Second Floor'}</h2>
       <div className={`map-plan map-plan-f${floor.floor}`} style={{
         aspectRatio: `${MAP_HOUSE_BOX.w} / ${MAP_HOUSE_BOX.h}`,
         maxWidth: `${MAP_NATIVE_ART_WIDTH * MAP_HOUSE_BOX.w / canvas.width}px`,
@@ -1018,8 +1026,8 @@ export function FloorPlan({
         <div ref={pinRef} className="map-plan-canvas" style={houseCanvasStyle(canvas)}>
         <img
           className="map-floor-art"
-          src={assetSources?.[floor.floor] ?? MAP_PLAN.floors[floor.floor].image}
-          alt={`Illustrated ${floor.floor === 1 ? 'first' : 'second'} floor plan. Rooms: ${floor.rooms.map((room) => room.label).join(', ')}.`}
+          src={assetSources?.[floor.floor] ?? MAP_PLAN.floors[floor.floor]?.image}
+          alt={`Illustrated ${HOUSE_FLOOR_NAMES[2] === undefined ? 'house' : floor.floor === 1 ? 'first floor' : 'second floor'} plan. Rooms: ${floor.rooms.map((room) => room.label).join(', ')}.`}
           width={canvas.width}
           height={canvas.height}
         />
@@ -1055,7 +1063,7 @@ export function FloorPlan({
                     'map-room-label',
                     room.label.length > 9 ? 'map-room-label-small' : '',
                     label?.size ? `map-room-label-${label.size}` : '',
-                    room.id === 'porch' ? 'map-on-parch' : '',
+                    HOUSE_OUTSIDE_ROOMS.includes(room.id) ? 'map-on-parch' : '',
                   ].filter(Boolean).join(' ')}
                   style={{
                     ...position(label ? mapPercentX(label.x) : room.cx, label ? mapPercentY(label.y) : room.cy),
@@ -1099,7 +1107,7 @@ export function FloorPlan({
                     'map-room-label',
                     room.label.length > 9 ? 'map-room-label-small' : '',
                     label?.size ? `map-room-label-${label.size}` : '',
-                    room.id === 'porch' ? 'map-on-parch' : '',
+                    HOUSE_OUTSIDE_ROOMS.includes(room.id) ? 'map-on-parch' : '',
                   ].filter(Boolean).join(' ')}
                   x={x}
                   y={y}
@@ -1207,12 +1215,14 @@ export function FloorPlan({
             )];
           })}
 
-        <MapDogPair
-          dogs={dogs}
-          floors={floors}
-          roomArt={roomArt}
-          floor={floor.floor}
-        />
+        {dogs ? (
+          <MapDogPair
+            dogs={dogs}
+            floors={floors}
+            roomArt={roomArt}
+            floor={floor.floor}
+          />
+        ) : null}
 
         {topDevices.map((device) => (
           <MapDeviceControl
@@ -2032,6 +2042,8 @@ export function MapPresentation({
     try { writeMapFloor(window.localStorage, floor); } catch { /* storage unavailable */ }
     if (floorIsBehindSwitch) floorsRef.current?.scrollIntoView({ block: 'start' });
   };
+  // A one-storey house (or a stored floor this house lacks) shows its first floor.
+  const shownFloor = state.floors.some((floor) => floor.floor === selectedFloor) ? selectedFloor : state.floors[0]?.floor ?? 1;
   const floors = state.floors.map((floor) => ({
     ...floor,
     devices: state.devices.filter((device) => device.floor === floor.floor),
@@ -2072,18 +2084,20 @@ export function MapPresentation({
       <div className="map-parchment">
         {stickerSpots?.parchment}
         {dinnerControl}
-        <div ref={floorSwitchRef} className="map-floor-switch" role="group" aria-label="Map floor">
-          <button type="button" aria-pressed={selectedFloor === 1} onClick={() => chooseFloor(1)}>First floor</button>
-          <span aria-hidden="true">·</span>
-          <button type="button" aria-pressed={selectedFloor === 2} onClick={() => chooseFloor(2)}>Second floor</button>
-        </div>
+        {state.floors.length > 1 ? (
+          <div ref={floorSwitchRef} className="map-floor-switch" role="group" aria-label="Map floor">
+            <button type="button" aria-pressed={shownFloor === 1} onClick={() => chooseFloor(1)}>First floor</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" aria-pressed={shownFloor === 2} onClick={() => chooseFloor(2)}>Second floor</button>
+          </div>
+        ) : null}
         <div ref={floorsRef} className="map-floors">
           {floors.map((floor) => (
             <div
               key={floor.floor}
               className="map-floor-slot"
-              data-selected={selectedFloor === floor.floor}
-              data-switching={hasSwitched && selectedFloor === floor.floor}
+              data-selected={shownFloor === floor.floor}
+              data-switching={hasSwitched && shownFloor === floor.floor}
             >
               <ResponsiveFloorPlan
                 floor={floor}

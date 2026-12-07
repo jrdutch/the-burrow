@@ -1,5 +1,7 @@
 /** Generated generic 2-floor sample house plan. */
-export const MAP_PLAN = {
+import type { MapPlan } from './plan-types.ts';
+
+export const MAP_PLAN: MapPlan = {
   "canvas": {
     "width": 1067,
     "height": 1067,

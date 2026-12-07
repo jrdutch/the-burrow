@@ -25,6 +25,10 @@
   transform: scale(0.785);
   transform-origin: 50% 45%;
 }
+/* A one-storey house's floor has both panels' width (WallMap.tsx WALL_MAP_FLOORS), and its box is already
+   fitted inside it, upright or folded: it is drawn at full size. */
+.wall-map-floor-only .wmf:not(.is-sideways),
+.wall-map-side .wmf:not(.is-sideways) { transform: none; }
 
 /* ---------------------------------------------------------------- the paper: the drawing and the ink */
 .wmf-paper { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
