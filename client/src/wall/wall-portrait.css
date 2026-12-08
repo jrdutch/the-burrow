@@ -46,18 +46,49 @@
 .app.panel.wall[data-orient="portrait"] .wall-today { left: 40px; top: 262px; width: 1000px; height: 400px; }
 .app.panel.wall[data-orient="portrait"] .wall-home > .wall-place[data-place="dinner"] { left: 72px; top: 570px; width: 936px; }
 
-.wall-saint { left: 40px; top: 686px; width: 1000px; height: 196px; display: flex; gap: 28px; padding: 22px 30px; }
+.wall-saint {
+  left: 40px; top: 686px; width: 1000px; height: 196px; display: flex; gap: 28px; padding: 22px 30px;
+  border: 0; font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.wall-saint:focus-visible { outline: 3px solid var(--on-accent); outline-offset: 6px; }
 .wall-saint-pic {
   flex: none; width: 124px; height: 152px; object-fit: cover; border-radius: 4px; box-shadow: 0 0 0 2px var(--line);
   background: var(--surface-2);
 }
 .wall-saint-none { display: grid; place-items: center; font-size: 64px; color: var(--gold-ink); }
 .wall-saint-words { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.wall-saint-words b { display: block; margin-top: 6px; font-size: 36px; font-weight: 600; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wall-saint-words p {
-  margin: 6px 0 0; font-size: 22px; line-height: 1.32; color: var(--ink-2);
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+.wall-saint-words .wall-label { display: block; }
+.wall-saint-words b { display: block; margin-top: 4px; font-size: 34px; font-weight: 600; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-saint-bio {
+  margin-top: 6px; font-size: 22px; line-height: 1.3; color: var(--ink-2);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
 }
+/* the card is a door: its word, at the right, says so */
+.wall-saint-more {
+  flex: none; align-self: center; display: grid; place-items: center; min-width: 96px; height: 64px; padding: 0 18px;
+  border: 2px solid var(--line); border-radius: 32px; color: var(--ink); font-size: 22px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+}
+
+/* the saint's whole page, opened from the card */
+.wall-saint-sheet {
+  position: absolute; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center;
+  padding: 0 40px 120px; background-color: var(--backdrop);
+}
+.wall-saint-page {
+  position: relative; width: 1000px; max-height: 1500px; display: flex; flex-direction: column; gap: 28px; padding: 44px 48px 40px;
+}
+.wall-saint-page-head { display: flex; gap: 36px; align-items: center; }
+.wall-saint-page-pic { flex: none; width: 240px; height: 300px; object-fit: cover; border-radius: 6px; box-shadow: 0 0 0 2px var(--line); background: var(--surface-2); }
+.wall-saint-page-head .wall-label { margin: 0; }
+.wall-saint-page-head h2 { margin: 10px 0 0; font-size: 56px; font-weight: 600; line-height: 1.1; color: var(--ink); }
+.wall-saint-page-day { margin: 12px 0 0; font-size: 26px; font-style: italic; color: var(--ink-2); }
+.wall-saint-page-bio { margin: 0; font-size: 32px; line-height: 1.45; color: var(--ink); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.wall-saint-page-close {
+  align-self: center; min-width: 320px; height: 96px; margin-top: 8px; border: 2px solid var(--line); border-radius: 48px;
+  background-color: var(--bg-2); color: var(--on-bg); font: inherit; font-size: 32px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  cursor: pointer; touch-action: manipulation;
+}
+.wall-saint-page-close:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 4px; }
 
 .app.panel.wall[data-orient="portrait"] .wall-photo,
 .app.panel.wall[data-orient="portrait"][data-places~="note"] .wall-photo { left: 40px; top: 906px; width: 480px; height: 262px; transform: rotate(-1deg); }
