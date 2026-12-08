@@ -1,0 +1,35 @@
+/* Scores — the family's teams (server/modules/scores). Tokens only.
+   On a phone the list sits on a card (the --ink scale); on the wall it sits on the ground (the --on-* scale).
+   A game being played is told by the word "Live" and its dot, never by colour alone. */
+
+.sc-list { --sc-ink: var(--ink); --sc-ink-2: var(--ink-2); --sc-rule: var(--line-soft); --sc-size: 18px; list-style: none; margin: 0; padding: 0; color: var(--sc-ink); }
+.wall-view .sc-list { --sc-ink: var(--on-bg); --sc-ink-2: var(--on-bg-2); --sc-rule: var(--on-bg-3); --sc-size: 26px; }
+
+.sc-game { padding: calc(var(--sc-size) * .55) 0; border-bottom: 1px solid var(--sc-rule); }
+.sc-game:last-child { border-bottom: 0; }
+.sc-line {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center;
+  column-gap: calc(var(--sc-size) * .5); font-size: var(--sc-size);
+}
+.sc-game[data-status="none"] .sc-line { grid-template-columns: auto minmax(0, 1fr); }
+.sc-logo { width: calc(var(--sc-size) * 2); height: calc(var(--sc-size) * 2); object-fit: contain; }
+.sc-logo-letters {
+  display: grid; place-items: center; border: 2px solid var(--sc-rule); border-radius: 50%;
+  font-size: calc(var(--sc-size) * .6); font-weight: 700; letter-spacing: .02em;
+}
+.sc-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.sc-opp { text-align: right; font-weight: 400; }
+.sc-score { display: flex; align-items: baseline; gap: calc(var(--sc-size) * .35); font-variant-numeric: tabular-nums lining-nums; }
+.sc-score b { font-size: calc(var(--sc-size) * 1.35); font-weight: 700; }
+.sc-score i { font-style: normal; color: var(--sc-ink-2); }
+.sc-vs { color: var(--sc-ink-2); font-style: italic; }
+.sc-status { margin: calc(var(--sc-size) * .25) 0 0; color: var(--sc-ink-2); font-size: calc(var(--sc-size) * .8); }
+.wall-view .sc-status { font-size: 22px; }
+.sc-game[data-status="live"] .sc-status { color: var(--sc-ink); font-weight: 700; }
+.sc-live-dot {
+  display: inline-block; width: .6em; height: .6em; margin-right: .4em; border-radius: 50%;
+  background-color: var(--accent); box-shadow: 0 0 0 2px var(--sc-ink);
+}
+.sc-record { font-weight: 400; }
+.sc-none { margin: 0; color: var(--sc-ink-2, var(--ink-2)); }
+.wall-view .sc-none { color: var(--on-bg-2); font-size: 28px; }

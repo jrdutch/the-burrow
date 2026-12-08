@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, type LiturgyToday } from '../api.ts';
 import { Masthead } from '../ui.tsx';
 import { SeasonEmblem } from '../liturgy/Emblem.tsx';
+import { PrayerWeekList } from '../liturgy/PrayerWeek.tsx';
 
 const COLOUR_WORD: Record<LiturgyToday['colour'], string> = {
   violet: 'Violet', rose: 'Rose', white: 'White and gold', red: 'Red', green: 'Green', blue: 'Blue, for Our Lady',
@@ -44,6 +45,7 @@ export function Liturgy() {
               </div>
             </section>
           ) : null}
+          {today.prayer ? <section className="card"><PrayerWeekList week={today.prayer} /></section> : null}
           <section className="card" aria-label="Coming up">
             <h2 className="cap">Coming up</h2>
             {today.ahead.length ? (

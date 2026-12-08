@@ -35,3 +35,22 @@
 .lit-ahead { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
 .lit-ahead li { display: flex; gap: var(--sp-3); align-items: baseline; }
 .lit-ahead time { color: var(--ink-2); min-width: 92px; font-size: var(--type-meta); letter-spacing: .04em; }
+
+/* Who leads prayer (PrayerWeek.tsx): on a phone it sits on a card (--ink), on the wall on the ground (--on-*). */
+.lit-prayer { --lp-ink: var(--ink); --lp-ink-2: var(--ink-2); --lp-rule: var(--line-soft); --lp-size: 18px; color: var(--lp-ink); }
+.wall-view .lit-prayer { --lp-ink: var(--on-bg); --lp-ink-2: var(--on-bg-2); --lp-rule: var(--on-bg-3); --lp-size: 28px; }
+.lit-prayer-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; }
+.lit-prayer-head em { color: var(--lp-ink-2); font-size: .9em; letter-spacing: .04em; text-transform: none; }
+.lit-prayer-days { list-style: none; margin: calc(var(--lp-size) * .4) 0 0; padding: 0; }
+.lit-prayer-days li {
+  display: grid; grid-template-columns: calc(var(--lp-size) * 6.4) auto minmax(0, 1fr) auto; align-items: center;
+  column-gap: calc(var(--lp-size) * .55); min-height: calc(var(--lp-size) * 2.6); padding: 0 calc(var(--lp-size) * .4);
+  border-bottom: 1px solid var(--lp-rule); font-size: var(--lp-size);
+}
+.lit-prayer-days li:last-child { border-bottom: 0; }
+.lit-prayer-day { color: var(--lp-ink-2); font-size: .8em; letter-spacing: .04em; text-transform: uppercase; }
+.lit-prayer-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.lit-prayer-today { font-style: italic; font-size: .8em; letter-spacing: .04em; }
+/* today: a heavier frame round the row and the word "today", not a colour alone */
+.lit-prayer-days li.is-today { border: 3px solid var(--lp-ink); border-radius: 10px; margin: 4px 0; }
+.lit-prayer-days li.is-today .lit-prayer-day { color: var(--lp-ink); font-weight: 700; }

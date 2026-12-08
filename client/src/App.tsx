@@ -45,6 +45,7 @@ import { TasksWall } from './screens/TasksWall.tsx';
 import { Grocery } from './screens/Grocery.tsx';
 import { Chores } from './screens/Chores.tsx';
 import { Liturgy } from './screens/Liturgy.tsx';
+import { Scores } from './screens/Scores.tsx';
 import { Calendar } from './screens/Calendar.tsx';
 import { CalendarKeeper, canOpenCalendarKeeper } from './screens/CalendarKeeper.tsx';
 import { WallSettings } from './screens/wall-settings/WallSettings.tsx';
@@ -445,6 +446,8 @@ export function App() {
       <Chores me={me} />
     ) : path === '/liturgy' ? (
       <Liturgy />
+    ) : path === '/scores' && me.role !== 'guest' ? (
+      <Scores />
     ) : path === '/grocery' ? (
       <Grocery me={me} />
     ) : path === '/calendar/keeper' && canOpenCalendarKeeper(me.role) ? (

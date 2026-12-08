@@ -16,6 +16,8 @@ import { currentMapHomeAssistant } from '../../demo/index.ts';
 import { dayOf } from '../calendar/time.ts';
 import { rasterInfo } from '../map/artwork.ts';
 import { liturgicalDay, weekWords, type LiturgicalDay } from '../../../shared/liturgy.ts';
+import type { DB } from '../../db.ts';
+import { prayerWeekFor, type PrayerWeek } from './prayer.ts';
 
 export type LiturgySaint = { name: string; bio: string | null; link: string | null; image: string | null };
 export type LiturgyBlock = {
@@ -29,6 +31,8 @@ export type LiturgyBlock = {
   colour: LiturgicalDay['colour'];
   emblem: LiturgicalDay['emblem'];
   saint: LiturgySaint | null;
+  /** Who leads prayer Monday to Friday (prayer.ts); absent where no house was asked. */
+  prayer?: PrayerWeek | null;
 };
 
 const on = () => (process.env.BURROW_LITURGY ?? '').trim().toLowerCase() !== 'off';
@@ -61,12 +65,13 @@ export function saintToday(): LiturgySaint | null {
   };
 }
 
-export function liturgyBlock(today: Date): LiturgyBlock {
+export function liturgyBlock(today: Date, db?: DB): LiturgyBlock {
   const day = dayOf(today.getTime());
   const l = liturgicalDay(day);
   return {
     day, season: l.season, seasonLabel: l.seasonLabel, week: l.week, weekWords: weekWords(l.week),
     feast: l.feast, marian: l.marian, colour: l.colour, emblem: l.emblem, saint: saintToday(),
+    ...(db ? { prayer: prayerWeekFor(db, today) } : {}),
   };
 }
 
@@ -104,7 +109,7 @@ async function saintImage(): Promise<Response> {
 }
 
 /** The picture's type by its magic bytes: JPEG, PNG or WebP (any size; rasterInfo's caps are for album art). */
-function rasterHead(b: Uint8Array): string | null {
+export function rasterHead(b: Uint8Array): string | null {
   if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
   if (b.length > 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return rasterInfo(b)?.mime ?? 'image/png';
   if (b.length > 12 && String.fromCharCode(...b.slice(0, 4)) === 'RIFF' && String.fromCharCode(...b.slice(8, 12)) === 'WEBP') return 'image/webp';
@@ -127,7 +132,7 @@ export function feastsAhead(today: Date, days = 21): { day: string; feast: strin
 }
 
 function widget(ctx: ViewCtx) {
-  return on() ? liturgyBlock(ctx.today) : null;
+  return on() ? liturgyBlock(ctx.today, ctx.db) : null;
 }
 
 export const liturgy: BurrowModule = {
@@ -136,11 +141,11 @@ export const liturgy: BurrowModule = {
   nav: { label: 'The Church Year', glyph: '✝', href: '/liturgy', order: 72 },
   migrations: [],
   routes: [
-    { method: 'GET', path: '/today', scope: 'liturgy:read', handler: () => { const now = new Date(); return { ...liturgyBlock(now), image: saintToday()?.image ? '/api/m/liturgy/saint.jpg' : null, ahead: feastsAhead(now) }; } },
+    { method: 'GET', path: '/today', scope: 'liturgy:read', handler: (ctx) => { const now = new Date(); return { ...liturgyBlock(now, ctx.db), image: saintToday()?.image ? '/api/m/liturgy/saint.jpg' : null, ahead: feastsAhead(now) }; } },
     { method: 'GET', path: '/saint.jpg', scope: 'liturgy:read', handler: () => saintImage() },
   ],
   widget,
-  panel: (ctx) => (on() ? liturgyBlock(ctx.today) : null),
+  panel: (ctx) => (on() ? liturgyBlock(ctx.today, ctx.db) : null),
   panelApi,
   season: ({ today }) => {
     if (!colours()) return null;

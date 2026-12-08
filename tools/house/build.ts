@@ -434,7 +434,7 @@ const houseStates = Object.values(spec.devices).flat().map((d) => ({
   last_changed: stamp, last_reported: stamp, last_updated: stamp,
 }));
 const houseIds = new Set(houseStates.map((s) => s.entity_id));
-out('server/modules/map/fixtures/ha-states.json', `${JSON.stringify([...sampleStates.filter((s) => !houseIds.has(s.entity_id) && /^(weather|scene|script)\.|^sensor\.saint_of_the_day/.test(s.entity_id)), ...houseStates], null, 2)}\n`);
+out('server/modules/map/fixtures/ha-states.json', `${JSON.stringify([...sampleStates.filter((s) => !houseIds.has(s.entity_id) && /^(weather|scene|script)\.|^sensor\.(saint_of_the_day|demo_team_)/.test(s.entity_id)), ...houseStates], null, 2)}\n`);
 
 out('client/src/wall/map/plan-ink.ts', `${header}/** The plan ink for the wall's Map: every visible stroke of client/public/map/plan/f1.svg. */
 export type PlanInkTone = 'wall' | 'rail' | 'window' | 'furniture' | 'faint';

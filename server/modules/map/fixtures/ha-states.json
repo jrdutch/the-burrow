@@ -1010,5 +1010,83 @@
     "last_changed": "2026-11-01T12:00:00.000000+00:00",
     "last_reported": "2026-11-01T12:00:00.000000+00:00",
     "last_updated": "2026-11-01T12:00:00.000000+00:00"
+  },
+  {
+    "entity_id": "sensor.demo_team_football",
+    "state": "IN",
+    "attributes": {
+      "sport": "football",
+      "league": "NFL",
+      "team_abbr": "HAW",
+      "team_name": "Hawks",
+      "opponent_abbr": "BRS",
+      "opponent_name": "Bears",
+      "team_homeaway": "away",
+      "date": "2026-11-01T18:00Z",
+      "team_score": "17",
+      "opponent_score": "14",
+      "clock": "8:12 - 3rd",
+      "down_distance_text": "2nd & 6 at BRS 31",
+      "team_record": "6-4",
+      "tv_network": "FOX",
+      "team_winner": null,
+      "team_logo": null,
+      "opponent_logo": null,
+      "friendly_name": "Hawks"
+    },
+    "last_changed": "2026-11-01T12:00:00.000000+00:00",
+    "last_updated": "2026-11-01T12:00:00.000000+00:00"
+  },
+  {
+    "entity_id": "sensor.demo_team_basketball",
+    "state": "PRE",
+    "attributes": {
+      "sport": "basketball",
+      "league": "NBA",
+      "team_abbr": "OWL",
+      "team_name": "Owls",
+      "opponent_abbr": "FOX",
+      "opponent_name": "Foxes",
+      "team_homeaway": "home",
+      "date": "2026-11-03T01:00Z",
+      "team_score": null,
+      "opponent_score": null,
+      "clock": null,
+      "down_distance_text": null,
+      "team_record": "4-2",
+      "tv_network": "Local TV",
+      "team_winner": null,
+      "team_logo": null,
+      "opponent_logo": null,
+      "friendly_name": "Owls"
+    },
+    "last_changed": "2026-11-01T12:00:00.000000+00:00",
+    "last_updated": "2026-11-01T12:00:00.000000+00:00"
+  },
+  {
+    "entity_id": "sensor.demo_team_baseball",
+    "state": "POST",
+    "attributes": {
+      "sport": "baseball",
+      "league": "MLB",
+      "team_abbr": "OTT",
+      "team_name": "Otters",
+      "opponent_abbr": "BEA",
+      "opponent_name": "Beavers",
+      "team_homeaway": "home",
+      "date": "2026-10-31T23:05Z",
+      "team_score": "5",
+      "opponent_score": "3",
+      "clock": null,
+      "down_distance_text": null,
+      "team_record": "88-74",
+      "tv_network": null,
+      "team_winner": true,
+      "team_logo": null,
+      "opponent_logo": null,
+      "friendly_name": "Otters"
+    },
+    "last_changed": "2026-11-01T12:00:00.000000+00:00",
+    "last_updated": "2026-11-01T12:00:00.000000+00:00"
   }
 ]

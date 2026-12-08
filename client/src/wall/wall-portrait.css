@@ -211,3 +211,8 @@
 .app.panel.wall[data-orient="portrait"] .wall-week-dn i { letter-spacing: .06em; }
 .app.panel.wall[data-orient="portrait"] .wall-week-bt { overflow-wrap: normal; hyphens: auto; font-size: 22px; line-height: 25px; }
 .app.panel.wall[data-orient="portrait"] .wall-week-abar b { overflow-wrap: normal; hyphens: auto; font-size: 22px; }
+
+/* FAMILY's second page stood on its end: the Remembrall across the top, then who leads prayer beside the
+   family's teams, low enough for a child to read */
+.app.panel.wall[data-orient="portrait"] .wall-family-more { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+.app.panel.wall[data-orient="portrait"] .wall-family-side { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

@@ -13,7 +13,9 @@ import { formatStudiedToday, type PanelProgress } from '../../api.ts';
 import { PersonMark } from '../people/PersonMark.tsx';
 import { TasksWall } from '../../screens/TasksWall.tsx';
 import { ChoresWall } from '../../screens/ChoresWall.tsx';
-import { TellyPanelSection } from '../../screens/Panel.tsx';
+import { PrayerWeekList } from '../../liturgy/PrayerWeek.tsx';
+import '../../liturgy/liturgy.css';
+import { ScoreList } from '../../scores/ScoreList.tsx';
 import { zoneWallScreen, type ZoneWallScreen } from '../../zone-mode.ts';
 import type { WallPanel } from '../contract.ts';
 import { WallFit } from './WallFit.tsx';
@@ -22,12 +24,12 @@ import type { WallAutoView } from './auto-view.ts';
 
 export const FAMILY_PAGES: readonly WallPage[] = [
   { id: 'tasks', label: 'Tasks' },
-  { id: 'more', label: 'Verses · typing · TV' },
+  { id: 'more', label: 'Verses · prayer · scores' },
 ];
 /** The same two pages when the Home Assistant chore chart holds the first one. */
 export const FAMILY_CHORE_PAGES: readonly WallPage[] = [
   { id: 'tasks', label: 'Chores' },
-  { id: 'more', label: 'Verses · typing · TV' },
+  { id: 'more', label: 'Verses · prayer · scores' },
 ];
 
 /**
@@ -124,11 +126,12 @@ export function WallFamily({
           <WallRemembrall people={blocks.scriptorium?.people ?? []} />
         </WallFit>
         <div className="wall-family-side">
-          <WallFit className="wall-family-typing" label="Typing">
-            <p className="wall-pane-empty">No typing runs this week.</p>
+          <WallFit className="wall-family-prayer" label="Who leads prayer">
+            {blocks.liturgy?.prayer ? <PrayerWeekList week={blocks.liturgy.prayer} /> : <p className="wall-pane-empty">Nobody is set to lead prayer yet.</p>}
           </WallFit>
-          <WallFit className="wall-family-telly" label="The Telly">
-            {blocks.telly ? <TellyPanelSection block={blocks.telly} /> : <p className="wall-pane-empty">The Telly is not on the wall.</p>}
+          <WallFit className="wall-family-scores" label="Scores">
+            <p className="label">Our teams</p>
+            {blocks.scores ? <ScoreList games={blocks.scores.games} /> : <p className="wall-pane-empty">No teams are on the wall yet.</p>}
           </WallFit>
         </div>
       </div>

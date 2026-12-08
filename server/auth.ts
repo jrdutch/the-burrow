@@ -63,6 +63,7 @@ export const KEEPER_SCOPES: readonly string[] = [
   'pensieve:keeper', // Pensieve — who is who in the photos, set by a parent.
   'chores:keeper', // Chores — reserved: the Home Assistant chart answers people only, never an agent.
   'liturgy:keeper', // The Church Year — reserved: the season is worked out from the date and the saint is Home Assistant's; nothing to act on.
+  'scores:keeper', // Scores — reserved: the games are Home Assistant's Team Tracker sensors; nothing to act on.
 ];
 
 export const PARENTS_ONLY_MODULES: ReadonlySet<string> = new Set();

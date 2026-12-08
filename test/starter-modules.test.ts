@@ -20,6 +20,8 @@ describe('ISC-9 starter module registry', () => {
       'chores',
       // The Church year: the season's emblem and the saint of the day (server/modules/liturgy).
       'liturgy',
+      // The family's teams from Home Assistant's Team Tracker sensors (server/modules/scores).
+      'scores',
     ]);
   });
 

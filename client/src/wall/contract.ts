@@ -47,7 +47,7 @@ export type WallPanel = Awaited<ReturnType<typeof api.panel>>;
 /** The dock, left to right (ISC-28). pat is her button, not a view. */
 export const WALL_DOCK = [
   { id: 'day', label: 'THE DAY', sub: 'calendar · photos' },
-  { id: 'family', label: 'FAMILY', sub: 'tasks · verses' },
+  { id: 'family', label: 'FAMILY', sub: 'chores · prayer · teams' },
   { id: 'pat', label: 'PAT', sub: 'say "Hey Pat" or tap' },
   { id: 'house', label: 'THE HOUSE', sub: 'the Map · lights · spells' },
 ] as const;
@@ -66,7 +66,10 @@ export const WALL_BLOCK_PLACES: Record<string, readonly WallView[]> = {
   map: ['home', 'house'],
   // The Home Assistant chore chart holds the Tasks card's place on the home board and the FAMILY door's first page.
   chores: ['home', 'family'],
-  liturgy: ['home'],
+  // The Church year's emblem and saint on the home board; who leads prayer on the FAMILY door's second page.
+  liturgy: ['home', 'family'],
+  // The family's teams on the FAMILY door's second page.
+  scores: ['family'],
 };
 
 /** Pat, as the page sees her. */

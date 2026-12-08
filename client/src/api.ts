@@ -3712,6 +3712,7 @@ export const api = {
   /** Chores (server/modules/chores): the portal's view, and a change sent to Home Assistant through The Burrow. */
   choresState: () => call<ChoresState>('/api/m/chores/state'),
   liturgyToday: () => call<LiturgyToday>('/api/m/liturgy/today'),
+  scoresToday: () => call<ScoresBlock>('/api/m/scores/today'),
   choresAct: (path: '/toggle' | '/claim' | '/redeem' | '/approve' | '/reject' | '/cash-out', body: Record<string, unknown>) =>
     call<ChoresList>(`/api/m/chores${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
   panelChoresBoard: () => call<ChoresBoard>('/api/panel/m/chores/board'),
@@ -3733,6 +3734,7 @@ export const api = {
         /** The Home Assistant chore chart (server/modules/chores); null while it is not connected. */
         chores?: ChoresBoard | null;
         liturgy?: LiturgyBlock | null;
+        scores?: ScoresBlock | null;
         grocery?: GroceryPanelBlock;
         map?: MapPanelBlock;
         /** null whenever no plan is on the table, or the plan has finished. */
@@ -4192,5 +4194,24 @@ export type LiturgyBlock = {
   colour: LiturgyColour;
   emblem: LiturgyEmblem;
   saint: LiturgySaint | null;
+  /** Who leads prayer Monday to Friday (server/modules/liturgy/prayer.ts). */
+  prayer?: PrayerLeaders | null;
 };
+export type PrayerPerson = { id: string; name: string; glyph: string };
+export type PrayerLeaders = { label: 'This week' | 'Next week'; monday: string; days: { weekday: 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri'; day: string; person: PrayerPerson }[]; today: string | null };
+export type ScoreSide = { abbr: string; name: string; logo: string | null; score: number | null };
+export type ScoreGame = {
+  id: string;
+  league: string;
+  status: 'live' | 'final' | 'next' | 'none';
+  team: ScoreSide & { record: string | null };
+  opponent: ScoreSide;
+  home: boolean;
+  when: string | null;
+  clock: string | null;
+  situation: string | null;
+  tv: string | null;
+  won: boolean | null;
+};
+export type ScoresBlock = { games: ScoreGame[] };
 export type LiturgyToday = LiturgyBlock & { image: string | null; ahead: { day: string; feast: string; colour: LiturgyColour; marian: boolean }[] };

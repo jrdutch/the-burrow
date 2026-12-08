@@ -334,7 +334,9 @@ describe('ISC-32 FAMILY opens the tasks board for every child, ticking behind he
     expect(html).toContain('aria-label="The Remembrall"');
     expect(html).toContain('3 <small>due</small>');
     expect(html).toContain('5 · 4 min');
-    expect(html).toContain('telly-panel');
+    // The second page's two boxes on this family's wall: who leads prayer this week, and the family's teams.
+    expect(html).toContain('aria-label="Who leads prayer"');
+    expect(html).toContain('Our teams');
     expect(html).toMatch(/data-wall-page="more"/);
   });
 
@@ -377,7 +379,7 @@ describe('ISC-13 each block behind a door is on that door', () => {
     calendar: 'class="cal-panel"', pensieve: 'class="pv-panel"', devotions: 'class="bread-panel"', grocery: 'panel-groceries',
     owlery: 'ow-panel-post', copywork: 'quill-panel', christmas: 'data-christmas-wall', tasks: 'aria-label="Tasks board"',
     scriptorium: 'wall-remembrall', typing: 'typing', telly: 'telly-panel', map: 'map-panel-full',
-    chores: 'class="chores-wall"',
+    chores: 'class="chores-wall"', liturgy: 'aria-label="Who leads prayer"', scores: 'Our teams',
   };
   /** The chore chart replaces the Tasks board behind FAMILY only while connected, so it is drawn with its own block. */
   const panelFor = (block: string): WallPanel => block === 'chores'
