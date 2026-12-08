@@ -9,6 +9,26 @@ export const WALL_W = 1920;
 export const WALL_H = 1080;
 
 /**
+ * The wall turned on its side: a screen mounted tall, so the little ones reach what they touch
+ * (the family's kitchen, 2026-12-07). The stage is 1080 by 1920; the home board keeps the same
+ * cards, laid out top to bottom with everything a child presses in the lower part.
+ */
+export const WALL_PORTRAIT = { w: 1080, h: 1920 } as const;
+export type WallOrientation = 'landscape' | 'portrait';
+
+/** `?orient=portrait|landscape` decides; otherwise a screen taller than it is wide is portrait. */
+export function wallOrientation(win: { innerWidth: number; innerHeight: number; location?: { search: string } }): WallOrientation {
+  const asked = new URLSearchParams(win.location?.search ?? '').get('orient');
+  if (asked === 'portrait' || asked === 'landscape') return asked;
+  return win.innerHeight > win.innerWidth ? 'portrait' : 'landscape';
+}
+
+/** The stage's size in CSS px for an orientation. */
+export function wallStage(orient: WallOrientation): { w: number; h: number } {
+  return orient === 'portrait' ? WALL_PORTRAIT : { w: WALL_W, h: WALL_H };
+}
+
+/**
  * What the stage is showing. `memories` is the photo viewer (run ISA
  * burrow-wall-memories): a layer the shell draws over the home board or THE
  * DAY, never a door. It counts as a view so the idle return closes it and the
@@ -46,6 +66,7 @@ export const WALL_BLOCK_PLACES: Record<string, readonly WallView[]> = {
   map: ['home', 'house'],
   // The Home Assistant chore chart holds the Tasks card's place on the home board and the FAMILY door's first page.
   chores: ['home', 'family'],
+  liturgy: ['home'],
 };
 
 /** Pat, as the page sees her. */

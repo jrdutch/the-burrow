@@ -6,7 +6,7 @@ import { MODULES } from '../server/modules/index.ts';
 const ROOT = join(import.meta.dir, '..');
 
 describe('ISC-9 starter module registry', () => {
-  test('registers exactly the 8 starter modules in canonical order', () => {
+  test('registers the 8 starter modules in canonical order, then this fork\'s own', () => {
     expect(MODULES.map((m) => m.id)).toEqual([
       'scriptorium',
       'owlery',
@@ -18,6 +18,8 @@ describe('ISC-9 starter module registry', () => {
       'map',
       // This family's fork: the Home Assistant chore chart (server/modules/chores).
       'chores',
+      // The Church year: the season's emblem and the saint of the day (server/modules/liturgy).
+      'liturgy',
     ]);
   });
 

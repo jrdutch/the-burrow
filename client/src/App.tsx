@@ -44,6 +44,7 @@ import { TasksFamily } from './screens/TasksFamily.tsx';
 import { TasksWall } from './screens/TasksWall.tsx';
 import { Grocery } from './screens/Grocery.tsx';
 import { Chores } from './screens/Chores.tsx';
+import { Liturgy } from './screens/Liturgy.tsx';
 import { Calendar } from './screens/Calendar.tsx';
 import { CalendarKeeper, canOpenCalendarKeeper } from './screens/CalendarKeeper.tsx';
 import { WallSettings } from './screens/wall-settings/WallSettings.tsx';
@@ -57,6 +58,7 @@ import { BASE_SEASON, SEASON_THEMES, type SeasonPayload, type SeasonTheme } from
 export function seasonFromDocument(): SeasonPayload {
   if (typeof document === 'undefined') return BASE_SEASON;
   const raw = document.documentElement.dataset.theme;
+  if (raw && /^lit-(violet|rose|white|red|green|blue)$/.test(raw)) return { name: raw, theme: raw } as unknown as SeasonPayload;
   if (raw && (SEASON_THEMES as readonly string[]).includes(raw)) {
     const theme = raw as SeasonTheme;
     return { name: theme === 'base' ? 'base' : 'christmas', theme };
@@ -441,6 +443,8 @@ export function App() {
       <Tasks me={me} go={go} />
     ) : path === '/chores' && me.role !== 'guest' ? (
       <Chores me={me} />
+    ) : path === '/liturgy' ? (
+      <Liturgy />
     ) : path === '/grocery' ? (
       <Grocery me={me} />
     ) : path === '/calendar/keeper' && canOpenCalendarKeeper(me.role) ? (

@@ -1,0 +1,37 @@
+/* The season's emblem and the saint's card (client/src/liturgy). Every colour is a token. */
+.lit-emblem { display: block; pointer-events: none; overflow: visible; }
+.lit-emblem .lit-ring { fill: none; stroke: var(--lit-green); stroke-width: 12; }
+.lit-emblem .lit-ring-leaf { fill: none; stroke: var(--on-ok); stroke-width: 3; stroke-dasharray: 6 5; }
+.lit-emblem .lit-candle { fill: var(--lit-violet); }
+.lit-emblem .lit-candle.is-rose { fill: var(--lit-rose); }
+.lit-emblem .lit-flame { fill: var(--on-accent); }
+.lit-emblem .lit-wick { stroke: var(--on-bg-3); stroke-width: 2; }
+.lit-emblem .lit-fill { fill: var(--lit-emblem, var(--line)); }
+.lit-emblem .lit-line { fill: none; stroke: var(--lit-emblem, var(--line)); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.lit-emblem .lit-thick { stroke-width: 9; }
+.lit-emblem .lit-host { fill: var(--on-bg); }
+/* On the ground the emblem is drawn in the house's gold; Our Lady's days in her blue, the martyrs' red. */
+.lit-emblem.lit-c-blue { --lit-emblem: var(--on-bg); }
+.lit-emblem.lit-c-red { --lit-emblem: var(--on-accent); }
+
+/* ── the phone page ── */
+.lit-page { display: grid; gap: var(--section-gap); }
+.lit-today { display: flex; gap: var(--sp-5); align-items: center; }
+.lit-today .lit-emblem { width: 96px; height: 76px; flex: none; --lit-emblem: var(--gold); }
+.lit-today .lit-emblem .lit-flame { fill: var(--accent); }
+.lit-today h2 { margin: 0; font-family: var(--display); font-size: 26px; }
+.lit-today p { margin: var(--sp-1) 0 0; color: var(--ink-2); }
+.lit-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: var(--sp-2); border: 1px solid var(--ink-3); }
+.lit-swatch.is-violet { background: var(--lit-violet); }
+.lit-swatch.is-rose { background: var(--lit-rose); }
+.lit-swatch.is-white { background: var(--lit-white); }
+.lit-swatch.is-red { background: var(--lit-red); }
+.lit-swatch.is-green { background: var(--lit-green); }
+.lit-swatch.is-blue { background: var(--lit-blue); }
+.lit-saint { display: flex; gap: var(--sp-4); align-items: flex-start; }
+.lit-saint img { width: 96px; height: 120px; object-fit: cover; border-radius: var(--radius); border: var(--border) solid var(--line); flex: none; }
+.lit-saint h3 { margin: 0 0 var(--sp-2); font-family: var(--display); font-size: 22px; }
+.lit-saint p { margin: 0 0 var(--sp-2); }
+.lit-ahead { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.lit-ahead li { display: flex; gap: var(--sp-3); align-items: baseline; }
+.lit-ahead time { color: var(--ink-2); min-width: 92px; font-size: var(--type-meta); letter-spacing: .04em; }

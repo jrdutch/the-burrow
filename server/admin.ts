@@ -424,6 +424,7 @@ function scopeOptions() {
   labels.set('music:keeper', "Music · home speakers (acts for a Keeper)");
   labels.set('pensieve:keeper', "Pensieve · who is who in the photos (acts for a Keeper)");
   labels.set('tasks:keeper', "Tasks · keeper's desk (acts for a Keeper); never Burrow Koin's gifts, takes, prices or approvals, what a task pays, who earns, the shape of a paying task or a PIN: those are a parent's on a phone");
+  labels.set('liturgy:keeper', 'The Church Year · acts for a Keeper on nothing: the season is worked out from the date and the saint of the day is read from Home Assistant');
   labels.set('chores:keeper', "Chores · acts for a Keeper on nothing: the chore chart answers people only (ticks, approvals, rewards and cash outs are a person's, on the wall or a phone)");
   labels.set('map:keeper', "The Marauder's Map · keeper's desk (acts for a Keeper)");
   return mintableScopes().map((scope) => ({

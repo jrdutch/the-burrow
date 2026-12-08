@@ -6,12 +6,16 @@ import { WallMemories } from './memories/Memories.tsx';
 import { BASE_SEASON, isSeasonTheme, type SeasonPayload } from '../../../shared/christmas.ts';
 import { createAnswerOrder } from '../answer-order.ts';
 
+/** A liturgical season's theme word (server/modules/liturgy), painted like any season's. */
+const LITURGY_THEME = /^lit-(violet|rose|white|red|green|blue)$/;
+
 function seasonFromDocument(): SeasonPayload {
   if (typeof document === 'undefined') return BASE_SEASON;
   const theme = document.documentElement.dataset.theme;
+  if (theme && LITURGY_THEME.test(theme)) return { name: theme, theme } as unknown as SeasonPayload;
   return isSeasonTheme(theme) ? { name: 'christmas', theme } : BASE_SEASON;
 }
-import { WALL_H, WALL_W, type WallDoor, type WallPanel, type WallView, type WallViewHostProps } from './contract.ts';
+import { wallOrientation, wallStage, type WallOrientation, type WallDoor, type WallPanel, type WallView, type WallViewHostProps } from './contract.ts';
 import { HomeBoard } from './home/HomeBoard.tsx';
 import { CLOCK_TICK_MS, houseDay, houseLostLine } from './home/header.ts';
 import { createPanelReader, todaysPanel } from './home/reader.ts';
@@ -52,8 +56,9 @@ function writeReloadedFor(attempt: string): void {
 }
 
 /** The stage's scale: the 1920 by 1080 board fitted to the window from its centre, as the mockup's #stage is. */
-function stageScale(): number {
-  return Math.min(window.innerWidth / WALL_W, window.innerHeight / WALL_H) || 1;
+function stageScale(orient: WallOrientation = wallOrientation(window)): number {
+  const stage = wallStage(orient);
+  return Math.min(window.innerWidth / stage.w, window.innerHeight / stage.h) || 1;
 }
 
 /**
@@ -159,6 +164,12 @@ function WallStage() {
   // document and is read again with every wall refresh, so an open wall
   // follows a parent's switch on its next read.
   const [season, setSeason] = useState<SeasonPayload>(() => seasonFromDocument());
+  // The Church year turns the house's colour at midnight without a reload: the wall repaints
+  // the page's theme whenever the panel brings a new one (the portal's App does the same).
+  useEffect(() => {
+    if (typeof document === 'undefined' || !/^[a-z][a-z0-9-]{0,39}$/.test(season.theme)) return;
+    document.documentElement.dataset.theme = season.theme;
+  }, [season.theme]);
   // The view under everything: the home board or a door. The memories viewer is
   // a layer over it, held apart, so closing the viewer shows this view as it was.
   const [view, setViewState] = useState<WallBaseView>('home');
@@ -178,6 +189,8 @@ function WallStage() {
   const [houseAnswer, setHouseAnswer] = useState<WallViewHostProps['houseAnswer']>(null);
   const [moments] = useState(createAnswerOrder);
   const [scale, setScale] = useState(1);
+  // Landscape as built, or the screen stood on its end (contract.ts WALL_PORTRAIT).
+  const [orient, setOrient] = useState<WallOrientation>(() => (typeof window === 'undefined' ? 'landscape' : wallOrientation(window)));
   const lastTouch = useRef(Date.now());
   // What the stage shows as last set, written by setView and by the viewer's
   // open and close themselves, so a check made before React's next render (the
@@ -251,7 +264,7 @@ function WallStage() {
 
   useWallDocument();
   useLayoutEffect(() => {
-    const fit = () => setScale(stageScale());
+    const fit = () => { const o = wallOrientation(window); setOrient(o); setScale(stageScale(o)); };
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
@@ -330,6 +343,7 @@ function WallStage() {
         data-wall-pat={pat.phase}
         data-places={placesOn.length ? placesOn.join(' ') : undefined}
         data-season={season.name}
+        data-orient={orient}
         style={{ transform: `translate(-50%, -50%) scale(${scale})` }}
       >
         {view === 'home'
@@ -346,6 +360,7 @@ function WallStage() {
               under={memories !== null}
               pat={<PatButton />}
               places={placesOn}
+              orient={orient}
             />
           )
           : (

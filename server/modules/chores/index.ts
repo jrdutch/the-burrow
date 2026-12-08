@@ -118,7 +118,7 @@ function overrides(): Record<string, string> {
 
 /**
  * `BURROW_CHORES_NAMES`: a JSON object of username to the shorter name the chore chart shows
- * ({"zechariah":"Zech"}), for a name too long for its ring. Matching still uses the full name.
+ * ({"alexander":"Alex"}), for a name too long for its ring. Matching still uses the full name.
  */
 function choreNicknames(): Record<string, string> {
   const raw = process.env.BURROW_CHORES_NAMES?.trim();

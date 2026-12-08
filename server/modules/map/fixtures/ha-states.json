@@ -980,5 +980,35 @@
     "last_changed": "2026-11-01T12:00:00.000000+00:00",
     "last_reported": "2026-11-01T12:00:00.000000+00:00",
     "last_updated": "2026-11-01T12:00:00.000000+00:00"
+  },
+  {
+    "entity_id": "sensor.saint_of_the_day",
+    "state": "Saint Ambrose",
+    "attributes": {
+      "friendly_name": "Saint of the day"
+    },
+    "last_changed": "2026-11-01T12:00:00.000000+00:00",
+    "last_reported": "2026-11-01T12:00:00.000000+00:00",
+    "last_updated": "2026-11-01T12:00:00.000000+00:00"
+  },
+  {
+    "entity_id": "sensor.saint_of_the_day_bio",
+    "state": "Bishop of Milan and Doctor of the Church (c. 340–397), a great preacher and hymn writer who baptized Saint Augustine.",
+    "attributes": {
+      "friendly_name": "Saint of the day bio"
+    },
+    "last_changed": "2026-11-01T12:00:00.000000+00:00",
+    "last_reported": "2026-11-01T12:00:00.000000+00:00",
+    "last_updated": "2026-11-01T12:00:00.000000+00:00"
+  },
+  {
+    "entity_id": "sensor.saint_of_the_day_link",
+    "state": "https://en.wikipedia.org/wiki/Ambrose",
+    "attributes": {
+      "friendly_name": "Saint of the day link"
+    },
+    "last_changed": "2026-11-01T12:00:00.000000+00:00",
+    "last_reported": "2026-11-01T12:00:00.000000+00:00",
+    "last_updated": "2026-11-01T12:00:00.000000+00:00"
   }
 ]

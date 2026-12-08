@@ -9,6 +9,9 @@ import { ChoresCard } from './ChoresCard.tsx';
 import { PhotoCard } from './PhotoCard.tsx';
 import { VerseCard } from './VerseCard.tsx';
 import { Dock } from './Dock.tsx';
+import { SaintCard, SeasonMark } from './SaintCard.tsx';
+import type { WallOrientation } from '../contract.ts';
+import '../wall-portrait.css';
 import { wallPlacesOn, wallPlacesToday, WallPlacesShown, type WallPlaceId } from './places.ts';
 import { NoteSlip } from '../note/NoteSlip.tsx';
 import { DinnerLine } from '../dinner/DinnerLine.tsx';
@@ -42,6 +45,7 @@ export function HomeBoard({
   under = false,
   pat,
   places = wallPlacesOn(),
+  orient = 'landscape',
 }: {
   panel: WallPanel | null;
   now: Date;
@@ -58,6 +62,8 @@ export function HomeBoard({
   pat: ReactNode;
   /** The places that are on: every lane's switch, unless a test names them. */
   places?: readonly WallPlaceId[];
+  /** Portrait adds the Church year's mark and the saint's card (wall-portrait.css lays the board out). */
+  orient?: WallOrientation;
 }) {
   const blocks = panel?.blocks;
   const turn = usePensieveTurn(wallSlides(blocks?.pensieve).length);
@@ -77,6 +83,8 @@ export function HomeBoard({
       {shown.includes('note') ? <div className="wall-place" data-place="note"><NoteSlip note={blocks?.owlery?.note} onOpen={() => onNote?.()} /></div> : null}
       <PhotoCard block={blocks?.pensieve} index={turn} onOpen={onMemories} />
       <VerseCard verse={blocks?.scriptorium?.verse} bread={blocks?.devotions} />
+      {orient === 'portrait' && blocks?.liturgy ? <SeasonMark liturgy={blocks.liturgy} /> : null}
+      {orient === 'portrait' && blocks?.liturgy ? <SaintCard liturgy={blocks.liturgy} /> : null}
       <Dock onDoor={onDoor} pat={pat} />
     </div>
     </WallPlacesShown.Provider>

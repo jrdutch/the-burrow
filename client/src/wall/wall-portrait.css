@@ -1,0 +1,182 @@
+/* ============================================================
+   THE KITCHEN WALL — stood on its end (contract.ts WALL_PORTRAIT)
+   The family's screen is mounted tall so the little ones can reach it
+   (approved mockup var/mockup-portrait.html, 2026-12-07). The stage is
+   1080 by 1920. Top to bottom: what grown-ups read (the header with the
+   Church year's mark, Today, the saint, the photo and the verse, music),
+   then everything a child presses (the chore rings, the note and the
+   four doors) in the lower part of the screen.
+
+   Every rule sits under [data-orient="portrait"], so the landscape wall
+   is exactly as wall.css and wall-places.css draw it. Tokens only;
+   nothing transitions a colour; no text set here is under 20 px.
+   ============================================================ */
+
+.app.panel.wall[data-orient="portrait"] { width: 1080px; height: 1920px; }
+
+/* ---------- header: the name and the clock, then the weather, the season and the timer ---------- */
+.app.panel.wall[data-orient="portrait"] .wall-header {
+  left: 40px; right: 40px; top: 20px; height: 222px;
+  flex-wrap: wrap; align-content: space-between; align-items: center; row-gap: 6px;
+}
+.app.panel.wall[data-orient="portrait"] .wall-word { order: 1; flex: 1 1 auto; font-size: 50px; }
+.app.panel.wall[data-orient="portrait"] .wall-when { order: 2; flex-direction: column; align-items: flex-end; gap: 0; }
+.app.panel.wall[data-orient="portrait"] .wall-clock { order: -1; font-size: 96px; }
+.app.panel.wall[data-orient="portrait"] .wall-date { font-size: 30px; }
+.app.panel.wall[data-orient="portrait"] .wall-header > .wall-place[data-place="weather"] { order: 3; width: 320px; height: 96px; }
+.app.panel.wall[data-orient="portrait"] .wall-header > .wall-place[data-place="timer"] { order: 5; margin-left: auto; }
+.app.panel.wall[data-orient="portrait"] .wall-header > :not(.wall-word, .wall-when, .wall-place) { order: 4; }
+
+/* the Church year's mark, between the weather and the timer */
+.wall-season {
+  position: absolute; left: 388px; top: 146px; height: 90px; display: flex; align-items: center; gap: 14px;
+  pointer-events: none;
+}
+.wall-season .lit-emblem { width: 104px; height: 82px; flex: none; }
+.wall-season-words { display: flex; flex-direction: column; max-width: 330px; }
+.wall-season-words b {
+  font-size: 24px; font-weight: 600; letter-spacing: .2em; line-height: 1.1; text-transform: uppercase; color: var(--on-bg-2);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+/* a feast's longer name takes two lines, a little tighter */
+.wall-season[data-feast] .wall-season-words b { font-size: 21px; letter-spacing: .12em; }
+.wall-season-words em { font-size: 22px; color: var(--on-bg-2); white-space: nowrap; }
+
+/* ---------- the reading half ---------- */
+.app.panel.wall[data-orient="portrait"] .wall-today { left: 40px; top: 262px; width: 1000px; height: 400px; }
+.app.panel.wall[data-orient="portrait"] .wall-home > .wall-place[data-place="dinner"] { left: 72px; top: 570px; width: 936px; }
+
+.wall-saint { left: 40px; top: 686px; width: 1000px; height: 196px; display: flex; gap: 28px; padding: 22px 30px; }
+.wall-saint-pic {
+  flex: none; width: 124px; height: 152px; object-fit: cover; border-radius: 4px; box-shadow: 0 0 0 2px var(--line);
+  background: var(--surface-2);
+}
+.wall-saint-none { display: grid; place-items: center; font-size: 64px; color: var(--gold-ink); }
+.wall-saint-words { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.wall-saint-words b { display: block; margin-top: 6px; font-size: 36px; font-weight: 600; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-saint-words p {
+  margin: 6px 0 0; font-size: 22px; line-height: 1.32; color: var(--ink-2);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+}
+
+.app.panel.wall[data-orient="portrait"] .wall-photo,
+.app.panel.wall[data-orient="portrait"][data-places~="note"] .wall-photo { left: 40px; top: 906px; width: 480px; height: 262px; transform: rotate(-1deg); }
+.app.panel.wall[data-orient="portrait"] .wall-pic,
+.app.panel.wall[data-orient="portrait"][data-places~="note"] .wall-pic { inset: 14px 14px 66px; }
+.app.panel.wall[data-orient="portrait"][data-places~="note"] .wall-cap { display: flex; left: 22px; right: 22px; bottom: 14px; }
+.app.panel.wall[data-orient="portrait"][data-places~="note"] .wall-cap b { display: block; }
+.app.panel.wall[data-orient="portrait"][data-places~="note"] .wall-cap span { display: block; font-size: 23px; }
+.app.panel.wall[data-orient="portrait"] .wall-verse { left: 548px; top: 906px; width: 492px; height: 262px; }
+
+/* music in one row: what is playing, then the family's lists */
+.app.panel.wall[data-orient="portrait"] .wall-music {
+  left: 40px; top: 1192px; width: 1000px; height: 168px; padding: 18px 28px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: 20px; align-items: center;
+}
+.app.panel.wall[data-orient="portrait"] .wall-music > .wall-label { grid-column: 1 / -1; }
+.app.panel.wall[data-orient="portrait"] .wall-music .wall-disc { width: 72px; height: 72px; }
+.app.panel.wall[data-orient="portrait"] .wall-music .wall-chips { margin: 0; flex-wrap: nowrap; }
+.app.panel.wall[data-orient="portrait"] .wall-music .wall-chip:nth-child(n + 2):not(.wall-chip-more, .wall-chip-rooms) { display: none; }
+.app.panel.wall[data-orient="portrait"] .wall-music .wall-music-line { grid-column: 1 / -1; }
+
+/* ---------- the reaching half: the chore rings, the note, the doors ---------- */
+.app.panel.wall[data-orient="portrait"] .wall-tasks { left: 40px; top: 1384px; width: 1000px; height: 330px; padding: 22px 30px 18px; }
+.app.panel.wall[data-orient="portrait"] .wall-tasks .wall-girls,
+.app.panel.wall[data-orient="portrait"] .wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-girls {
+  grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 8px; margin-top: 14px;
+}
+.app.panel.wall[data-orient="portrait"] .wall-tasks .wall-ring,
+.app.panel.wall[data-orient="portrait"] .wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-ring { width: 128px; height: 128px; margin-bottom: 8px; }
+.app.panel.wall[data-orient="portrait"] .wall-tasks .wall-ring i { font-size: 58px; }
+.app.panel.wall[data-orient="portrait"] .wall-tasks .wall-girl b { font-size: 32px; }
+.app.panel.wall[data-orient="portrait"] .wall-tasks .wall-girl-count { font-size: 24px; }
+.app.panel.wall[data-orient="portrait"] .wall-tasks-foot { margin-top: auto; padding-top: 12px; }
+
+.app.panel.wall[data-orient="portrait"] .wall-home > .wall-place[data-place="note"] {
+  left: 52px; top: 1734px; width: 228px; height: 170px; transform: rotate(-1.6deg);
+}
+.app.panel.wall[data-orient="portrait"] .wall-dock {
+  left: 300px; top: 1734px; width: 740px; height: 166px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px;
+}
+.app.panel.wall[data-orient="portrait"] .wall-dock > .wall-door-slot { min-height: 0; height: 100%; }
+.app.panel.wall[data-orient="portrait"] .wall-dock > .wall-door-slot > * { height: 100%; }
+.app.panel.wall[data-orient="portrait"] .wall-door { gap: 14px; padding: 0 16px; border-radius: 12px; }
+.app.panel.wall[data-orient="portrait"] .wall-door svg { width: 44px; height: 44px; }
+.app.panel.wall[data-orient="portrait"] .wall-door-words b { font-size: 26px; letter-spacing: .12em; }
+.app.panel.wall[data-orient="portrait"] .wall-door-words > span { display: none; }
+
+/* ---------- every door's page: Home and the name on one row, the page buttons under them ---------- */
+.app.panel.wall[data-orient="portrait"] .wall-view-bar { flex-wrap: wrap; height: auto; column-gap: 24px; row-gap: 18px; }
+.app.panel.wall[data-orient="portrait"] .wall-view-name { flex: 1 1 0; }
+.app.panel.wall[data-orient="portrait"] .wall-view-name h1 { font-size: 44px; letter-spacing: .2em; overflow: hidden; text-overflow: ellipsis; }
+.app.panel.wall[data-orient="portrait"] .wall-view-pages { order: 10; flex: 1 0 100%; margin-left: 0; gap: 16px; }
+.app.panel.wall[data-orient="portrait"] .wall-view-pages > .wall-page-btn { flex: 1 1 0; min-width: 0; padding: 0 16px; }
+.app.panel.wall[data-orient="portrait"] .wall-page-btn span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* ---------- the family's chores: the faces low, where a child can reach them ---------- */
+.app.panel.wall[data-orient="portrait"] .chores-board { justify-content: flex-end; padding: 0 0 24px; }
+.app.panel.wall[data-orient="portrait"] .chores-faces,
+.app.panel.wall[data-orient="portrait"] .chores-faces[data-count] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.app.panel.wall[data-orient="portrait"] .chores-faces:is([data-count="2"], [data-count="4"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.app.panel.wall[data-orient="portrait"] .chores-face { min-height: 300px; justify-content: center; font-size: 24px; }
+.app.panel.wall[data-orient="portrait"] .chores-face .tasks-person-mark { width: 128px; height: 128px; }
+.app.panel.wall[data-orient="portrait"] .chores-face b { font-size: 34px; }
+
+/* the PIN pad sits low on the page, as wide as the screen allows */
+.app.panel.wall[data-orient="portrait"] .chores-wall .tasks-overlay:has(> .tasks-pin) { align-items: flex-end; padding: 40px 40px 60px; }
+.app.panel.wall[data-orient="portrait"] .chores-wall .card.tasks-pin { width: 1000px; }
+.app.panel.wall[data-orient="portrait"] .tasks-pin .wall-kit-pad { width: 960px; height: auto; padding: 34px 40px 28px; }
+.app.panel.wall[data-orient="portrait"] .tasks-pin .wall-kit-pad-note { margin-top: 20px; }
+.app.panel.wall[data-orient="portrait"] .tasks-pin .wall-kit-pad-keys { grid-template-columns: repeat(3, 280px); grid-auto-rows: 120px; column-gap: 22px; row-gap: 20px; }
+.app.panel.wall[data-orient="portrait"] .tasks-pin .wall-kit-pad-key { height: 120px; font-size: 56px; }
+.app.panel.wall[data-orient="portrait"] .tasks-pin .wall-kit-pad-key.is-word { font-size: 32px; }
+
+/* a child's open list: the name and the lock on top, the tabs under them, the list reaching down */
+.app.panel.wall[data-orient="portrait"] .chores-wall .tasks-overlay:has(.chores-open) { align-items: flex-end; padding: 36px 32px 48px; }
+.app.panel.wall[data-orient="portrait"] .chores-open { max-height: 100%; }
+.app.panel.wall[data-orient="portrait"] .chores-open .twl-bar { flex-wrap: wrap; row-gap: 18px; }
+.app.panel.wall[data-orient="portrait"] .chores-open .twl-who { order: 0; flex: 1 1 0; }
+.app.panel.wall[data-orient="portrait"] .chores-open .twl-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app.panel.wall[data-orient="portrait"] .chores-open .twl-close { order: 1; flex: none; }
+.app.panel.wall[data-orient="portrait"] .chores-open .koin-tabs { order: 2; flex: 1 0 100%; }
+.app.panel.wall[data-orient="portrait"] .chores-open .koin-tabs .btn { flex: 1 1 0; min-width: 0; min-height: 84px; font-size: 26px; }
+.app.panel.wall[data-orient="portrait"] .chores-list,
+.app.panel.wall[data-orient="portrait"] .chores-list[data-count] { grid-template-columns: 1fr; gap: 14px; }
+.app.panel.wall[data-orient="portrait"] .chores-list:is([data-count="13"], [data-count="14"]) { grid-template-columns: 1fr 1fr; }
+.app.panel.wall[data-orient="portrait"] .chores-tick,
+.app.panel.wall[data-orient="portrait"] .chores-extra { min-height: 96px; font-size: 28px; }
+.app.panel.wall[data-orient="portrait"] .chores-box { width: 60px; height: 60px; }
+.app.panel.wall[data-orient="portrait"] .chores-pay { font-size: 24px; }
+
+/* THE DAY's month in seven narrow columns: the faces and the temperatures give their room to the words,
+   the time sits on its own line, and a long title is cut at a word with an ellipsis, not broken mid-word */
+.app.panel.wall[data-orient="portrait"] .wall-month-chip > .wall-erings { display: none; }
+.app.panel.wall[data-orient="portrait"] .wall-month-wx .wall-dwx-nums { display: none; }
+.app.panel.wall[data-orient="portrait"] .wall-month-chip span {
+  overflow-wrap: normal; hyphens: auto;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+}
+.app.panel.wall[data-orient="portrait"] .wall-month-chip time { display: block; margin-right: 0; }
+.app.panel.wall[data-orient="portrait"] .wall-month-list.is-today .wall-month-chip { font-size: 22px; }
+.app.panel.wall[data-orient="portrait"] .wall-month-list.is-today .wall-month-chip time { font-size: 20px; }
+
+/* THE DAY's Today page in two rows: the calendar beside the house list, the photos beside the bread */
+.app.panel.wall[data-orient="portrait"] .wall-day {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "cal list" "photos bread";
+}
+.app.panel.wall[data-orient="portrait"] .wall-day-calendar { grid-area: cal; }
+.app.panel.wall[data-orient="portrait"] .wall-day-list { grid-area: list; }
+.app.panel.wall[data-orient="portrait"] .wall-day-middle { display: contents; }
+.app.panel.wall[data-orient="portrait"] .wall-day-photos { grid-area: photos; }
+.app.panel.wall[data-orient="portrait"] .wall-day-bread { grid-area: bread; }
+
+/* THE DAY's week in seven narrow columns: a day's head keeps its name, number and dinner (the weather is
+   on the home board), and a block's title wraps at its words */
+.app.panel.wall[data-orient="portrait"] .wall-week-head { grid-template-columns: minmax(0, 1fr); padding: 4px 8px; }
+.app.panel.wall[data-orient="portrait"] .wall-week-dwx { display: none; }
+.app.panel.wall[data-orient="portrait"] .wall-week-dn { gap: 6px; }
+.app.panel.wall[data-orient="portrait"] .wall-week-dn i { letter-spacing: .06em; }
+.app.panel.wall[data-orient="portrait"] .wall-week-bt { overflow-wrap: normal; hyphens: auto; font-size: 22px; line-height: 25px; }
+.app.panel.wall[data-orient="portrait"] .wall-week-abar b { overflow-wrap: normal; hyphens: auto; font-size: 22px; }

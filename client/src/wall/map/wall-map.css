@@ -620,3 +620,22 @@
 @keyframes wall-map-unfold-left { from { transform: rotateY(96deg); opacity: 0; } 30% { opacity: 1; } to { transform: none; opacity: 1; } }
 @keyframes wall-map-unfold-right { from { transform: rotateY(-96deg); opacity: 0; } 30% { opacity: 1; } to { transform: none; opacity: 1; } }
 @keyframes wall-map-settle { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ── the Map stood on its end (WallMap.tsx WallMapPortrait): one sheet, 1048 x 1838 ── */
+.wall-view-body.wall-house:has(.wall-map-fit-portrait) { margin: 6px 16px 6px; }
+.wall-map-fit-portrait { width: 1048px; height: 1838px; }
+.wall-map-portrait-sheet {
+  left: 0; width: 1048px; height: 1838px; border-radius: 6px;
+  background-size: cover; background-position: center;
+}
+.wall-map-portrait .wall-map-cart { left: 278px; top: 20px; }
+.wall-map-portrait .wall-map-key { left: 24px; top: 300px; width: 1000px; }
+.wall-map-portrait .wall-map-key .wall-map-rows { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wall-map-portrait .wall-map-spells { left: 24px; top: 1450px; width: 1000px; }
+.wall-map-portrait .wall-map-spell,
+.wall-map-portrait .wall-map-spell-page { width: 100%; height: 96px; }
+.wall-map-portrait .wall-map-spell-page { height: auto; }
+.wall-map-portrait .wall-map-portrait-floor { display: contents; }
+.wall-map-portrait .wall-map-lines { left: 24px; bottom: auto; top: 1380px; width: 1000px; }
+.wall-map-portrait .wall-map-lines:not(:empty) { left: 14px; bottom: auto; top: 1370px; width: 1020px; }
+.wall-map-portrait .wall-map-cast { left: 24px; width: 1000px; }

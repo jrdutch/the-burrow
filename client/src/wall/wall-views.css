@@ -316,7 +316,7 @@
 .tasks-wall-hosted .zw .zw-card-end .zone-done { min-height: 64px; }
 .tasks-wall-hosted .tasks-tap.btn { align-items: center; font-size: 22px; }
 /* The PIN pad's way back, opened from a girl's ring on the wall. */
-.tasks-wall-hosted .tasks-pin > .btn:last-child { font-size: 22px; }
+.tasks-wall-hosted .tasks-pin > .btn:last-child, .chores-wall .tasks-pin > .btn:last-child { min-height: 64px; padding: 0 28px; font-size: 22px; }
 
 /* ISC-2 behind FAMILY: nothing scrolls. A girl's card shows the whole rows
    that fit and counts the rest on its face button ("+12 more · tap my face");

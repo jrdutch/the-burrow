@@ -26,6 +26,7 @@ import { MAP_PLAN } from '../../../../server/modules/map/plan.ts';
 import { planFloors } from '../../../../server/modules/map/plan-types.ts';
 import { HOUSE_DOGS, HOUSE_FLOOR_NAMES } from '../../../../server/modules/map/house.ts';
 import { WALL_MAP_DRAW_MS, WALL_MAP_WIPE_MS, WALL_MAP_WORDS, type WallMapInk } from './contract.ts';
+import { wallOrientation } from '../contract.ts';
 import { WallMapFloor } from './WallMapFloor.tsx';
 import { DogsGlyph } from './glyphs.tsx';
 import { layoutFloor } from './marks.ts';
@@ -338,9 +339,9 @@ export type WallMapProps = {
  * 70 px), with a glow ring behind it and stars rising out of it. It takes no input and is laid over
  * the sheet, so it moves nothing and covers no control.
  */
-function CastMoment({ cast }: { cast: WallMapCast }) {
+function CastMoment({ cast, style }: { cast: WallMapCast; style?: CSSProperties }) {
   return (
-    <div className="wall-map-cast" role="status" data-wall-map-cast="">
+    <div className="wall-map-cast" role="status" data-wall-map-cast="" style={style}>
       <span className="wall-map-cast-ring" aria-hidden="true" />
       <b>{cast.name}</b>
       <span className="wall-map-cast-stars" aria-hidden="true">
@@ -458,7 +459,132 @@ function Chevron({ to }: { to: 'left' | 'right' }) {
   );
 }
 
+/**
+ * The Map stood on its end (the family's wall is mounted tall, 2026-12-08). One sheet as wide as the
+ * stage: the cartouche and the key on top for the grown-ups, the floors in the lower middle, the spells
+ * at the foot where a child can reach them. No fold: the sheet already has the floors to itself.
+ */
+export const WALL_MAP_PORTRAIT_SHEET = { width: 1048, height: 1838 } as const;
+const P_PAD = 24;
+const P_FLOORS_TOP = 548;
+const P_SPELLS_TOP = 1450;
+const P_HEAD = 62;
+/** Each floor's slot in the portrait sheet: its heading's top, and its box at the house's own aspect. */
+export const WALL_MAP_PORTRAIT_FLOORS = WALL_MAP_FLOORS.map((floor, i, all) => {
+  const space = P_SPELLS_TOP - 30 - P_FLOORS_TOP;
+  const slot = space / all.length;
+  const aspect = MAP_HOUSE_BOX.w / MAP_HOUSE_BOX.h;
+  const width0 = WALL_MAP_PORTRAIT_SHEET.width - 2 * P_PAD;
+  const height = Math.round(Math.min(width0 / aspect, slot - P_HEAD - 16));
+  const width = Math.round(Math.min(width0, height * aspect));
+  // one floor sits in the middle of the room it is given; two share it
+  const used = all.length * (P_HEAD + height) + (all.length - 1) * 24;
+  const top = Math.round(P_FLOORS_TOP + (space - used) / 2 + i * (P_HEAD + height + 24));
+  return { floor, top, box: { left: Math.round((WALL_MAP_PORTRAIT_SHEET.width - width) / 2), top: top + P_HEAD, width, height } };
+});
+
+/** Where a card opens on the portrait sheet: over its mark when there is room, else under it. */
+export function wallMapPortraitCardAt(place: WallMapCardPlace): { left: number; top: number; above: boolean } {
+  const slot = WALL_MAP_PORTRAIT_FLOORS.find((f) => f.floor === place.floor) ?? WALL_MAP_PORTRAIT_FLOORS[0]!;
+  const x = slot.box.left + (place.anchor ? place.anchor.x : slot.box.width / 2);
+  const y = slot.box.top + (place.anchor ? place.anchor.y : 0);
+  const left = Math.min(Math.max(8, x - CARD_W / 2), WALL_MAP_PORTRAIT_SHEET.width - CARD_W - 8);
+  return y - 56 > 420 ? { left, top: y - 56, above: true } : { left, top: y + 56, above: false };
+}
+
+function useWallPortrait(): boolean {
+  const read = () => typeof window !== 'undefined' && wallOrientation(window) === 'portrait';
+  const [portrait, setPortrait] = useState(read);
+  useEffect(() => {
+    const on = () => setPortrait(read());
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return portrait;
+}
+
+function WallMapPortrait(props: WallMapProps) {
+  const { state, busy, ink, round, onReplay, spellBusy, onCast, card, cardPlace, lostLine, refusalLine } = props;
+  const fit = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    const box = fit.current?.parentElement;
+    if (!box) return;
+    const measure = () => {
+      const w = box.clientWidth, h = box.clientHeight;
+      setScale(w > 0 && h > 0 ? Math.min(1, w / WALL_MAP_PORTRAIT_SHEET.width, h / WALL_MAP_PORTRAIT_SHEET.height) : 1);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+  const cardAt = cardPlace ? wallMapPortraitCardAt(cardPlace) : null;
+  const castTop = (WALL_MAP_PORTRAIT_FLOORS[0]?.top ?? P_FLOORS_TOP) - 70;
+  return (
+    <div className="wall-map-fit wall-map-fit-portrait" ref={fit} style={scale === 1 ? undefined : { transform: `scale(${scale})` }}>
+      <div key={round} className="wall-map wall-map-portrait" data-ink={ink} data-wall-map-ink={ink} data-wall-map-panel="open"
+        role="region" aria-label={`${WALL_MAP_WORDS.cartoucheTop} ${WALL_MAP_WORDS.cartoucheTitle}`}>
+        <section className="wall-map-panel wall-map-portrait-sheet">
+          <div className="wall-map-cart">
+            <svg className="wall-map-frame" viewBox="0 0 492 246" preserveAspectRatio="none" aria-hidden="true">
+              <path className="wall-map-inkd" pathLength={1} style={at(.55)} strokeWidth="2.2" d="M18 8 H474 Q484 8 484 18 V228 Q484 238 474 238 H18 Q8 238 8 228 V18 Q8 8 18 8 Z" />
+              <path className="wall-map-inkd" pathLength={1} style={at(.7)} strokeWidth="1.2" d="M26 16 H466 V230 H26 Z" />
+              <path className="wall-map-inkd" pathLength={1} style={at(.9)} strokeWidth="1.6" d="M150 116 Q200 104 246 116 Q292 128 342 116" />
+            </svg>
+            <p className="wall-map-l1"><Written text={WALL_MAP_WORDS.cartoucheTop} start={.7} step={.012} /></p>
+            <h2 className="wall-map-l2"><Written text={WALL_MAP_WORDS.cartoucheTitle} start={.95} step={.04} /></h2>
+            <p className="wall-map-l3"><Written text={WALL_MAP_WORDS.cartoucheSub} start={1.4} step={.014} /></p>
+            <button type="button" className="wall-map-replay wall-map-late" style={at(1.75)} onClick={onReplay} data-wall-map-replay="">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" /></svg>
+              Draw it again
+            </button>
+          </div>
+          <section className="wall-map-sec wall-map-key" aria-label="The key">
+            <h3 className="wall-map-late" style={at(1.65)}><span>THE KEY</span><em>told by shape, not colour</em></h3>
+            <div className="wall-map-rows wall-map-late" style={at(1.75)}>
+              {KEY.filter((row) => HOUSE_DOGS || row.words !== 'the dogs').map((row) => (
+                <div key={row.words} className="wall-map-row">
+                  <span className="wall-map-g">{row.glyph}</span>
+                  <span>{row.words}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+          {WALL_MAP_PORTRAIT_FLOORS.map(({ floor, top, box }) => {
+            const lit = wallMapLit(state, floor);
+            return (
+              <div key={floor} className="wall-map-portrait-floor" aria-label={floorName(floor)} role="group">
+                <h3 className="wall-map-fhead" data-wall-map-floor-head={floor} style={{ top }}>
+                  <span><Written text={floorName(floor)} start={.9} step={.03} /></span>
+                  <em className="wall-map-late" style={at(1.75)}> · {lit} {lit === 1 ? 'candle' : 'candles'} lit</em>
+                </h3>
+                <div className="wall-map-floor-box" style={box}>
+                  <WallMapFloor floor={floor} state={state} busy={busy} ink={ink} width={box.width} height={box.height}
+                    onLamp={props.onLamp} onSwitch={props.onSwitch} onCamera={props.onCamera} onMedia={props.onMedia} />
+                </div>
+              </div>
+            );
+          })}
+          <Spells spells={state.spells} busy={spellBusy} leaving={ink === 'out'} onCast={onCast} />
+        </section>
+        <div className="wall-map-lines">
+          {lostLine ? <p className="wall-map-line wall-map-lost" role="status">{lostLine}</p> : null}
+          {refusalLine ? <p className="wall-map-line wall-map-refusal" role="alert" data-wall-map-refusal="">{refusalLine}</p> : null}
+        </div>
+        {props.cast ? <CastMoment key={props.cast.n} cast={props.cast} style={{ top: Math.max(8, castTop) }} /> : null}
+        {card && cardAt ? (
+          <div className="wall-map-card-place" style={{ left: cardAt.left, top: cardAt.top, width: CARD_W, transform: cardAt.above ? 'translateY(-100%)' : undefined }}>{card}</div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 export function WallMap(props: WallMapProps) {
+  return useWallPortrait() ? <WallMapPortrait {...props} /> : <WallMapLandscape {...props} />;
+}
+
+function WallMapLandscape(props: WallMapProps) {
   const { state, busy, ink, round, onReplay, spellBusy, onCast, card, cardPlace, lostLine, refusalLine } = props;
   const fit = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);

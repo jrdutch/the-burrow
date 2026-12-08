@@ -3711,6 +3711,7 @@ export const api = {
   },
   /** Chores (server/modules/chores): the portal's view, and a change sent to Home Assistant through The Burrow. */
   choresState: () => call<ChoresState>('/api/m/chores/state'),
+  liturgyToday: () => call<LiturgyToday>('/api/m/liturgy/today'),
   choresAct: (path: '/toggle' | '/claim' | '/redeem' | '/approve' | '/reject' | '/cash-out', body: Record<string, unknown>) =>
     call<ChoresList>(`/api/m/chores${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
   panelChoresBoard: () => call<ChoresBoard>('/api/panel/m/chores/board'),
@@ -3731,6 +3732,7 @@ export const api = {
         tasks?: TasksBoard;
         /** The Home Assistant chore chart (server/modules/chores); null while it is not connected. */
         chores?: ChoresBoard | null;
+        liturgy?: LiturgyBlock | null;
         grocery?: GroceryPanelBlock;
         map?: MapPanelBlock;
         /** null whenever no plan is on the table, or the plan has finished. */
@@ -4174,3 +4176,21 @@ export async function readMapCameraStream(
     reader.releaseLock();
   }
 }
+
+/** The Church year today (server/modules/liturgy): the season, the day's feast and the saint. */
+export type LiturgyColour = 'violet' | 'rose' | 'white' | 'red' | 'green' | 'blue';
+export type LiturgyEmblem = 'wreath' | 'star' | 'cross' | 'palm' | 'chalice' | 'lily' | 'flame' | 'marian' | 'wheat';
+export type LiturgySaint = { name: string; bio: string | null; link: string | null; image: string | null };
+export type LiturgyBlock = {
+  day: string;
+  season: 'advent' | 'christmas' | 'ordinary' | 'lent' | 'triduum' | 'easter';
+  seasonLabel: string;
+  week: number;
+  weekWords: string;
+  feast: string | null;
+  marian: boolean;
+  colour: LiturgyColour;
+  emblem: LiturgyEmblem;
+  saint: LiturgySaint | null;
+};
+export type LiturgyToday = LiturgyBlock & { image: string | null; ahead: { day: string; feast: string; colour: LiturgyColour; marian: boolean }[] };

@@ -84,6 +84,13 @@
      look follows the season through the theme tokens it reads, and these
      only carry the approved mockup's fixed light, shade and Pat's glow.
      The wall draws in one stack: P052 is the Palatino-style face the Pi has. */
+  /* The Church's colours (shared/liturgy.ts), as swatches and emblems: white is painted gold. */
+  --lit-violet: #5b2c8a;
+  --lit-rose:   #c9668f;
+  --lit-white:  #c9a227;
+  --lit-red:    #a3202a;
+  --lit-green:  #2e7d32;
+  --lit-blue:   #1565c0;
   --wall-serif: 'Iowan Old Style', P052, 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   --wall-foil:    #ffe9a6;               /* the gold foil's bright stop on THE BURROW */
   --wall-speck-1: rgba(255,255,255,.10); /* the ground's flecks, and the doors' top light */
@@ -142,7 +149,8 @@
 
 /* ---------------- BASE ---------------- */
 :root[data-theme="base"],
-:root:not([data-theme]) {
+:root:not([data-theme]),
+:root[data-theme^="lit-"] {
   /* ground */
   --bg:         #0d3b39;   /* deep teal — the page */
   --bg-2:       #0a302e;
@@ -204,6 +212,18 @@
 }
 
 /* ---------------- HALLOWEEN ---------------- */
+/* ---------------- THE CHURCH YEAR ----------------
+   The liturgical seasons (shared/liturgy.ts, server/modules/liturgy): each is Everyday with
+   its ground in the season's colour, deep enough that every --on-* ink still reads on it
+   (cream at 10 : 1 or better, the gold at 6 : 1), and the cream cards untouched. White days
+   are painted in gold; Our Lady's days in blue, the family's choice. */
+:root[data-theme="lit-violet"] { --bg: #2a1840; --bg-2: #1e102f; --backdrop: rgba(42,24,64,.78); --shadow: 5px 5px 0 rgba(20,10,32,.5); --shadow-sm: 2px 2px 0 rgba(20,10,32,.5); --candle-halo: rgba(232,185,63,.28); --wash: rgba(232,185,63,.16); }
+:root[data-theme="lit-rose"]   { --bg: #4a1a35; --bg-2: #361226; --backdrop: rgba(74,26,53,.78); --shadow: 5px 5px 0 rgba(40,12,28,.5); --shadow-sm: 2px 2px 0 rgba(40,12,28,.5); --candle-halo: rgba(232,185,63,.28); --wash: rgba(232,185,63,.16); }
+:root[data-theme="lit-white"]  { --bg: #3a2b0c; --bg-2: #2a1f08; --backdrop: rgba(58,43,12,.78); --shadow: 5px 5px 0 rgba(32,24,6,.5); --shadow-sm: 2px 2px 0 rgba(32,24,6,.5); --candle-halo: rgba(232,185,63,.28); --wash: rgba(232,185,63,.16); }
+:root[data-theme="lit-red"]    { --bg: #4a1216; --bg-2: #350c0f; --backdrop: rgba(74,18,22,.78); --shadow: 5px 5px 0 rgba(40,8,10,.5); --shadow-sm: 2px 2px 0 rgba(40,8,10,.5); --candle-halo: rgba(232,185,63,.28); --wash: rgba(232,185,63,.16); }
+:root[data-theme="lit-green"]  { --bg: #15391f; --bg-2: #0e2a16; --backdrop: rgba(21,57,31,.78); --shadow: 5px 5px 0 rgba(10,32,16,.5); --shadow-sm: 2px 2px 0 rgba(10,32,16,.5); --candle-halo: rgba(232,185,63,.28); --wash: rgba(232,185,63,.16); }
+:root[data-theme="lit-blue"]   { --bg: #13294f; --bg-2: #0d1d3a; --backdrop: rgba(19,41,79,.78); --shadow: 5px 5px 0 rgba(8,18,40,.5); --shadow-sm: 2px 2px 0 rgba(8,18,40,.5); --candle-halo: rgba(232,185,63,.28); --wash: rgba(232,185,63,.16); }
+
 /* A season changes these values and nothing else. Adding Christmas, Easter
    or a birthday takeover means adding one more block of exactly this shape. */
 :root[data-theme="halloween"] {

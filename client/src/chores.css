@@ -26,6 +26,10 @@
 .chores-bar > span { display: block; height: 100%; background-color: var(--gold); }
 .chores-demo { text-align: center; color: var(--on-bg-2); font-size: 20px; }
 
+/* The PIN card on the chores wall: as wide as the number pad it holds (tasks.css's phone width otherwise
+   wins on order, and the pad's outer keys were cut off), and never scrolled. */
+.chores-wall .card.tasks-pin { width: min(900px, 100%); max-height: none; padding: 24px 20px; overflow: clip; }
+
 /* ── a list opened with a PIN ───────────────────────────────────────────── */
 .chores-open { width: 100%; max-width: 1600px; display: flex; flex-direction: column; gap: var(--sp-3); }
 .chores-wallet {
