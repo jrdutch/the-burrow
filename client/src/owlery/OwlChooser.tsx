@@ -11,7 +11,7 @@ import './owl-chooser.css';
  */
 export function OwlChooser({ initial, whose, wall = false, saveWords, onSave }: {
   initial: Owl | null;
-  /** "Isaiah's" — whose owl this is, for the labels. */
+  /** "Maya's" — whose owl this is, for the labels. */
   whose: string;
   wall?: boolean;
   saveWords: string;
