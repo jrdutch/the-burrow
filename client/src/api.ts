@@ -3181,6 +3181,14 @@ export const api = {
   preenOwl: () =>
     call<{ care: OwlCare }>('/api/m/owlery/owl/preen', { method: 'POST' }),
   owls: () => call<{ owls: Owl[] }>('/api/m/owlery/owls'),
+  /** A parent sets anyone's owl: chooses one for someone who has none, or changes it. */
+  setOwl: (userId: string, portrait: Owl['portrait'], name: string) =>
+    call<{ owl: Owl }>(`/api/m/owlery/owl/${encodeURIComponent(userId)}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ portrait, name }) }),
+  /** A child's owl at the wall, behind the PIN that opened her list (server/modules/owlery/wall-owl.ts). */
+  wallOwl: (wall_session: string, choose?: { portrait: Owl['portrait']; name: string }) =>
+    call<{ owl: Owl | null; may_change: boolean }>('/api/panel/m/owlery/owl', choose
+      ? { method: 'POST', headers: { 'content-type': 'application/json', 'X-Burrow-Wall-Session': wall_session }, body: JSON.stringify(choose) }
+      : { headers: { 'X-Burrow-Wall-Session': wall_session } }),
   mapState: () => call<MapState>('/api/m/map/state'),
   callDinner: () => call<DinnerResult>('/api/m/map/dinner', { method: 'POST' }),
   mapControls: (signal?: AbortSignal) => call<MapControls>('/api/m/map/controls', { signal }),

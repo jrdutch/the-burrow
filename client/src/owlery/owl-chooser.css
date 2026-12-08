@@ -1,0 +1,60 @@
+/* The owl chooser (OwlChooser.tsx): a phone card's sizes by default, the wall's under .is-wall.
+   It always sits on a cream card, so it uses the --ink scale. The chosen owl is told by the word
+   "chosen" and a heavier frame, not by colour alone. Tokens only. */
+
+.owl-chooser { display: flex; flex-direction: column; gap: 16px; color: var(--ink); }
+.owl-chooser-set { min-width: 0; margin: 0; padding: 0; border: 0; }
+.owl-chooser .label { color: var(--ink-2); }
+.owl-chooser-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-top: 8px; }
+.owl-chooser-pick {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 64px; padding: 10px 4px 8px;
+  background-color: transparent; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); color: var(--ink);
+  font: inherit; cursor: pointer; touch-action: manipulation;
+}
+.owl-chooser-pick[aria-pressed='true'] { padding: 9px 3px 7px; background-color: var(--surface-2); border: 3px solid var(--ink); }
+.owl-chooser-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.owl-chooser-ring {
+  display: flex; align-items: center; justify-content: center; width: 56px; height: 56px;
+  background-color: var(--surface-2); border: 2px solid var(--line); border-radius: 50%; color: var(--gold-ink);
+}
+.owl-chooser-ring svg { width: 40px; height: 40px; }
+.owl-chooser-chosen { font-size: 12px; font-style: italic; letter-spacing: .04em; }
+.owl-chooser-field { display: flex; flex-direction: column; gap: 6px; }
+.owl-chooser-field .field {
+  padding: 11px 12px; background-color: var(--surface-2); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); font-size: 16px;
+}
+.owl-chooser-foot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.owl-chooser-said { margin: 0; color: var(--ink-2); }
+
+/* the wall: big portraits, the name shown large, the wall kit's keys under it */
+.owl-chooser.is-wall { gap: 18px; padding: 24px 28px; background-color: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.owl-chooser.is-wall .label { font-size: 22px; }
+.owl-chooser.is-wall .owl-chooser-grid { gap: 18px; }
+.owl-chooser.is-wall .owl-chooser-pick { min-height: 150px; padding: 14px 6px 10px; gap: 8px; }
+.owl-chooser.is-wall .owl-chooser-pick[aria-pressed='true'] { padding: 12px 4px 8px; border-width: 4px; }
+.owl-chooser.is-wall .owl-chooser-ring { width: 104px; height: 104px; }
+.owl-chooser.is-wall .owl-chooser-ring svg { width: 78px; height: 78px; }
+.owl-chooser.is-wall .owl-chooser-chosen { font-size: 20px; }
+.owl-chooser-name {
+  margin: 0; min-height: 64px; padding: 8px 18px; border: 2px solid var(--line); border-radius: var(--radius-sm);
+  background-color: var(--surface-2); font-size: 40px; line-height: 1.2;
+}
+.owl-chooser-name i { color: var(--ink-2); font-size: 26px; }
+/* The wall kit's keyboard is drawn 1720 px wide; inside a narrower card it is scaled down to fit, keys kept above 64 px. */
+.owl-chooser-keys { --kb-scale: .56; height: calc(518px * var(--kb-scale)); }
+.owl-chooser-keys > * { transform: scale(var(--kb-scale)); transform-origin: 0 0; }
+.app.panel.wall:not([data-orient="portrait"]) .owl-chooser-keys { --kb-scale: .82; }
+.owl-chooser.is-wall .owl-chooser-save { min-height: 84px; padding: 0 36px; font-size: 26px; }
+.owl-chooser.is-wall .owl-chooser-said { font-size: 22px; }
+
+/* her owl at the wall, when only a parent's PIN may change it */
+.owl-wall-have {
+  display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 32px; text-align: center;
+  background-color: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); font-size: 30px;
+}
+.owl-wall-have .owl-chooser-ring { width: 150px; height: 150px; }
+.owl-wall-have .owl-chooser-ring svg { width: 112px; height: 112px; }
+.owl-wall-have p { margin: 0; }
+.owl-wall-ask { color: var(--ink-2); font-size: 24px; }
+/* inside a child's open list the page's own label rule paints for the dark ground; the chooser is a card */
+.tasks-open .owl-chooser .label { color: var(--ink-2); }

@@ -558,7 +558,7 @@ type CanvasDragSession = {
   holdTimer: ReturnType<typeof setTimeout> | null;
 };
 
-function OwlPortrait({ portrait }: { portrait: Owl['portrait'] }) {
+export function OwlPortrait({ portrait }: { portrait: Owl['portrait'] }) {
   let drawing: ReactNode;
 
   if (portrait === 1) {

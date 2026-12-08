@@ -14,6 +14,7 @@ import { dayKey } from '../scriptorium/day.ts';
 import { careFor, feedOwl, preenOwl } from './care.ts';
 import { inkPoints } from './ink.ts';
 import { exportNote, NOTE_ROUTES, notePanelApi, noteView, restoreNote } from './note.ts';
+import { owlPanelApi } from './wall-owl.ts';
 import { notifyOwlFlight } from './sound.ts';
 
 export type Owl = {
@@ -1103,7 +1104,7 @@ function chest(db: DB, userId: string, filter: string | null, at: Date) {
   return { letters: rows.map((row) => serializeLetter(db, row, userId, at)) };
 }
 
-function editOwl(
+export function editOwl(
   db: DB,
   userId: string,
   patch: { portrait?: unknown; name?: unknown },
@@ -1290,11 +1291,14 @@ export const owlery: BurrowModule = {
       scope: 'owlery:write',
       admin: true,
       handler: async (ctx) => {
-        const result = editOwl(
-          ctx.db,
-          ctx.params.userId!,
-          (await ctx.body<{ portrait?: unknown; name?: unknown }>()) ?? {},
-        );
+        const body = (await ctx.body<{ portrait?: unknown; name?: unknown }>()) ?? {};
+        // A parent may also choose the owl for someone who has none yet (a child without a phone).
+        if (!owlFor(ctx.db, ctx.params.userId!)) {
+          const owl = claimOwl(ctx.db, ctx.params.userId!, body.portrait as number, body.name as string);
+          audit(ctx.db, ctx.actor, 'owlery.owl.claim', ctx.params.userId!, { user: ctx.params.userId!, by: 'parent' });
+          return { owl };
+        }
+        const result = editOwl(ctx.db, ctx.params.userId!, body);
         audit(ctx.db, ctx.actor, 'owlery.owl.edit', ctx.params.userId!, result.changed);
         return { owl: result.owl };
       },
@@ -1356,7 +1360,8 @@ export const owlery: BurrowModule = {
 
   panel: publicPanel,
   // The note board's own login-free routes: read it, and the wall's writes (note.ts).
-  panelApi: notePanelApi,
+  // The note pad's wall routes, then a child's owl at the wall behind her PIN (wall-owl.ts).
+  panelApi: async (ctx) => (await owlPanelApi(ctx)) ?? notePanelApi(ctx),
 
   exportContent: (db) => [...exportOwlery(db), ...exportNote(db)],
   restore: (db, files, people) => {

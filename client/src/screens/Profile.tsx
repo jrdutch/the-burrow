@@ -11,6 +11,7 @@ import {
   type Progress,
 } from '../api.ts';
 import { Masthead } from '../ui.tsx';
+import { OwlChooser } from '../owlery/OwlChooser.tsx';
 import { back } from '../navigation.ts';
 import { familyLine, formatBirthday } from './Family.tsx';
 import { LayeredLetter, letterLayers, positionedTextReadingOrder, postDay, voiceLength } from './Owlery.tsx';
@@ -171,6 +172,17 @@ export function Profile({
           </dl>
           {owl ? <p className="fc-owl-line">Their owl is {owl.name}</p> : null}
         </section>
+
+        {me.role === 'admin' ? (
+          <section className="card fc-profile-card" aria-label={`${person.name}'s owl`}>
+            <h2>{owl ? 'Change their owl' : 'Choose their owl'}</h2>
+            <OwlChooser initial={owl} whose={`${person.name}'s`} saveWords={owl ? 'Save the owl' : 'Give them this owl'}
+              onSave={async (portrait, name) => {
+                const saved = await api.setOwl(person.id, portrait, name);
+                setData((current) => (current ? { ...current, owl: saved.owl } : current));
+              }} />
+          </section>
+        ) : null}
 
         <section className="card fc-profile-card" aria-labelledby="fc-memory">
           <h2 id="fc-memory">Memorisation</h2>

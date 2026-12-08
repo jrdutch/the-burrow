@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { api, type ChoreItem, type ChoresBoard, type ChoresList, type ChoresRing, type PoolItem } from '../api.ts';
+import { api, type ChoreItem, type ChoresBoard, type ChoresList, type ChoresRing, type Owl, type PoolItem } from '../api.ts';
+import { OwlChooser } from '../owlery/OwlChooser.tsx';
+import { OwlPortrait } from './Owlery.tsx';
 import { createWallIdleLock, type TaskPerson, type TaskWallSession } from '../tasks-client.ts';
 import { TaskOverlay, TaskPin } from './TaskPin.tsx';
 import { TaskPersonMark } from './TaskMarks.tsx';
@@ -14,8 +16,8 @@ export function payWords(points: number, dollars: number): string {
   return parts.join(' · ');
 }
 
-type Tab = 'today' | 'extras' | 'rewards';
-const TABS: [Tab, string][] = [['today', 'My chores'], ['extras', 'Extra chores'], ['rewards', 'Rewards']];
+type Tab = 'today' | 'extras' | 'rewards' | 'owl';
+const TABS: [Tab, string][] = [['today', 'My chores'], ['extras', 'Extra chores'], ['rewards', 'Rewards'], ['owl', 'My owl']];
 
 function errorWords(error: unknown): string {
   return error instanceof Error ? error.message : 'The chore chart did not answer.';
@@ -137,7 +139,8 @@ export function ChoresOpenList({ session, person, left, onClose, onChanged }: {
         </p>
       ) : null}
       {problem ? <p role="alert" className="tasks-message">{problem}</p> : null}
-      {!list ? <p role="status" className="twl-opening">Opening your chores…</p> : tab === 'today' ? (
+      {tab === 'owl' ? <WallOwl token={session.token} name={person.name} parent={session.parent} />
+        : !list ? <p role="status" className="twl-opening">Opening your chores…</p> : tab === 'today' ? (
         list.chores.length === 0 ? <p className="chores-empty">Nothing on your chart today.</p> : (
           <ul className="chores-list" data-count={list.chores.length}>
             {list.chores.map((item) => (
@@ -182,6 +185,36 @@ export function ChoresOpenList({ session, person, left, onClose, onChanged }: {
         )
       )}
     </section>
+  );
+}
+
+/**
+ * Her owl at the wall (server/modules/owlery/wall-owl.ts): with her own PIN she chooses it once; changing
+ * the owl she has takes a parent's PIN, as in the portal.
+ */
+function WallOwl({ token, name, parent }: { token: string; name: string; parent: boolean }) {
+  const [state, setState] = useState<{ owl: Owl | null; may_change: boolean } | null>(null);
+  const [problem, setProblem] = useState('');
+  useEffect(() => {
+    let live = true;
+    api.wallOwl(token).then((s) => { if (live) setState(s); }, (e: unknown) => { if (live) setProblem(errorWords(e)); });
+    return () => { live = false; };
+  }, [token]);
+  if (problem) return <p role="alert" className="tasks-message">{problem}</p>;
+  if (!state) return <p role="status" className="twl-opening">Finding your owl…</p>;
+  if (!state.may_change && state.owl) {
+    return (
+      <div className="owl-wall-have">
+        <span className="owl-chooser-ring"><OwlPortrait portrait={state.owl.portrait} /></span>
+        <p><b>{state.owl.name}</b> is {name}’s owl.</p>
+        <p className="owl-wall-ask">To change her, ask Mom or Dad to open your list with their PIN.</p>
+      </div>
+    );
+  }
+  return (
+    <OwlChooser key={state.owl ? `${state.owl.portrait}:${state.owl.name}` : 'new'} wall initial={state.owl} whose={`${name}’s`}
+      saveWords={state.owl ? 'Save the owl' : parent ? 'Give them this owl' : 'She’s mine'}
+      onSave={async (portrait, owlName) => { setState(await api.wallOwl(token, { portrait, name: owlName })); }} />
   );
 }
 
