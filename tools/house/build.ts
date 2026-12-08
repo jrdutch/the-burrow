@@ -60,6 +60,8 @@ type HouseSpec = {
   windows?: [number, number, number, number][];
   areas: { id: string; label: string }[];
   devices: Record<string, Device[]>;
+  /** Motion and occupancy sensors by room: on means someone is in that room (the Map's footprints). */
+  motion?: Record<string, string[]>;
   /** Rooms the portal leaves unnamed (a hall). */
   unnamed?: string[];
 };
@@ -134,6 +136,15 @@ function middle(poly: Pt[]): Pt {
 const rooms = spec.rooms.map((room) => ({ ...room, poly: polygonOf(room) }));
 const roomIds = new Set(rooms.map((r) => r.id));
 for (const id of Object.keys(spec.devices)) if (!roomIds.has(id)) throw new Error(`devices name unknown room ${id}`);
+const motionRooms: Record<string, string> = {};
+for (const [id, sensors] of Object.entries(spec.motion ?? {})) {
+  if (!roomIds.has(id)) throw new Error(`motion names unknown room ${id}`);
+  for (const sensor of sensors) {
+    if (!/^binary_sensor\.[a-z0-9_]+$/.test(sensor)) throw new Error(`motion sensor ${sensor} is not a binary_sensor`);
+    if (motionRooms[sensor]) throw new Error(`motion sensor ${sensor} is in two rooms`);
+    motionRooms[sensor] = id;
+  }
+}
 const indoor = rooms.filter((r) => !r.outside);
 
 // ------------------------------------------------------------------ walls
@@ -402,6 +413,7 @@ export type HouseSpot = { match: string; room: string; x: number; y: number };
 export const HOUSE_SPOTS: readonly HouseSpot[] = ${JSON.stringify(spots, null, 2)};
 export const HOUSE_DOGS: { sensorRooms: Readonly<Record<string, string | null>>; den: string } | null = null;
 export const HOUSE_PERSON_SENSORS: Readonly<Record<string, string | null>> = {};
+export const HOUSE_MOTION_ROOMS: Readonly<Record<string, string>> = ${JSON.stringify(motionRooms, null, 2)};
 export const HOUSE_HAND_ROOMS: readonly string[] = ${q(rooms.filter((r) => r.hand).map((r) => r.id))};
 export const HOUSE_OUTSIDE_ROOMS: readonly string[] = ${q(rooms.filter((r) => r.outside).map((r) => r.id))};
 export const HOUSE_LABEL_SIZES: Readonly<Record<string, 'tight' | 'tiny'>> = ${q(labelSizes)};

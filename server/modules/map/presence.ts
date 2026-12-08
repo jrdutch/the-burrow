@@ -13,7 +13,7 @@
  * for its own cooldown, so on is the whole rule.
  */
 import type { HAState, HASync } from '../../ha.ts';
-import { HOUSE_PERSON_SENSORS } from './house.ts';
+import { HOUSE_MOTION_ROOMS, HOUSE_PERSON_SENSORS } from './house.ts';
 
 /**
  * Camera slug (as in `sensor.<camera>_person_active_count`) to the Map room it
@@ -52,12 +52,17 @@ function cameraSeesSomeone(state: HAState | undefined): boolean {
 export function roomsWithSomeone(
   motion: readonly MotionRow[],
   house: PresenceHouse | undefined,
+  motionRooms: Readonly<Record<string, string>> = HOUSE_MOTION_ROOMS,
 ): Set<string> {
   const rooms = new Set<string>();
   if (!house || typeof house.getSync !== 'function') return rooms;
   if (house.getSync().fresh !== true) return rooms;
   for (const row of motion) {
     if (row.room !== null && motionSeesSomeone(house.getState(row.entity_id))) rooms.add(row.room);
+  }
+  // The house's own list of its motion sensors by room (house.ts), placed on the Map or not.
+  for (const [entityId, room] of Object.entries(motionRooms)) {
+    if (motionSeesSomeone(house.getState(entityId))) rooms.add(room);
   }
   for (const [camera, room] of Object.entries(PERSON_SENSOR_ROOMS)) {
     if (room !== null && cameraSeesSomeone(house.getState(`sensor.${camera}_person_active_count`))) {

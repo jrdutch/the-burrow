@@ -108,6 +108,13 @@ export const HOUSE_DOGS: { sensorRooms: Readonly<Record<string, string | null>>;
  * a camera that looks outside any room: where someone is, kept apart from where the dogs are
  * (the front door camera sees the porch step, so a visitor there is on the porch).
  */
+/**
+ * Motion and occupancy sensors by entity id, to the room they watch: on means someone is in that room,
+ * whether or not the sensor has a place on the Map (a sensor draws no mark of its own). The sample house
+ * leaves it empty and counts only the motion sensors placed on the Map.
+ */
+export const HOUSE_MOTION_ROOMS: Readonly<Record<string, string>> = {};
+
 export const HOUSE_PERSON_SENSORS: Readonly<Record<string, string | null>> = {
   dining: 'dining',
   dining2: 'dining',

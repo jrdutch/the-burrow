@@ -33,6 +33,9 @@ The Docker build runs this by itself whenever the file is there.
   ],
   "devices": {
     "kitchen": [{ "entity": "light.kitchen", "name": "Kitchen Lights", "state": "on" }]
+  },
+  "motion": {                          // optional: sensors that say someone is in a room (the footprints)
+    "kitchen": ["binary_sensor.kitchen_motion"]
   }
 }
 ```
