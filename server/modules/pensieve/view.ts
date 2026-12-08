@@ -9,7 +9,7 @@
 
 import { notFound } from '../../lib/http.ts';
 import type { DB } from '../../db.ts';
-import { dayOf, tz } from '../calendar/time.ts';
+import { dayOf, shiftDay, tz } from '../calendar/time.ts';
 import { immichConfig, searchMetadata, searchMetadataPage, searchSmart, type ImmichConfig } from './immich.ts';
 import { agoWords, rankImages, renderItem, storedItems, uuid, type PensieveItem, type PensieveStatus, type StoredItem } from './items.ts';
 import { familyPerson, mappedNames, mappedUsers, mappingRows } from './mapping.ts';
@@ -19,7 +19,15 @@ import { demoPensieveStoredView, isPensieveDemo } from '../../demo/index.ts';
 export type PensieveYear = { year: number; ago: string; count: number; videos: number; items: PensieveItem[] };
 export type PensieveToday = { status: PensieveStatus; asOf: string | null; date: string; total: number; years: PensieveYear[] };
 export type PensievePerson = { id: string; name: string; immichName: string; userId: string | null; face: string };
-export type PensieveSlide = { year: number; ago: string; people: string[]; place: string | null; src: string };
+export type PensieveSlide = {
+  year: number;
+  ago: string;
+  people: string[];
+  place: string | null;
+  src: string;
+  /** A photo from the past week, shown on a day with no memories ("This past week"), not "On this day". */
+  week?: true;
+};
 /** Every year the library holds, newest first; `first` and `last` are its oldest and newest (C42). */
 export type PensieveLibrary = { status: PensieveStatus; asOf: string | null; first: number | null; last: number | null; years: LibraryYear[] };
 /** One page of one year, newest first (C42). */
@@ -42,6 +50,8 @@ type StoredView = {
   years: { year: number; ago: string; count: number; videos: number; items: StoredItem[]; live?: StoredItem[] }[];
   total: number;
   library: LibraryYear[];
+  /** The past week's photos on a quiet day (sync.ts TodayPayload.week); none otherwise. */
+  week?: StoredItem[];
 };
 
 /** The stored set, or null when there is none to show (unconfigured counts as none unless demo mode is active). */
@@ -64,6 +74,7 @@ function storedView(db: DB): StoredView | null {
       ago: agoWords(thisYear - year.year),
     })),
     library: Array.isArray(stored.payload.library) ? stored.payload.library : [],
+    week: Array.isArray(stored.payload.week) ? stored.payload.week : [],
   };
 }
 
@@ -212,6 +223,7 @@ function slidesFromStored(stored: StoredView, names: ReadonlyMap<string, string>
   }));
   const slides: PensieveSlide[] = [];
   const ids = new Set<string>();
+  if (!perYear.some(({ images }) => images.length)) return weekSlides(stored, names);
   for (let round = 0; round < SLIDES_PER_YEAR && slides.length < MAX_SLIDES; round++) {
     for (const { year, images } of perYear) {
       const image = images[round];
@@ -219,6 +231,31 @@ function slidesFromStored(stored: StoredView, names: ReadonlyMap<string, string>
       slides.push({ year: year.year, ago: year.ago, people: wallPeople(image, names), place: image.place, src: `${WALL_MOUNT}/asset/${image.id}/preview` });
       ids.add(image.id);
     }
+  }
+  return { slides, ids };
+}
+
+/** The day of the week a photo was taken, as the family says it: "Today", "Yesterday", "Saturday". */
+export function weekDayWords(takenAt: string, day: string, zone = tz()): string {
+  const taken = dayOf(Date.parse(takenAt), zone);
+  if (taken === day) return 'Today';
+  if (taken === shiftDay(day, -1)) return 'Yesterday';
+  const [y, m, d] = taken.split('-').map(Number);
+  return new Date(Date.UTC(y!, m! - 1, d!)).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
+}
+
+/** A quiet day's slides: the past week's photos, named ones first when any are named, as the day's own would be. */
+function weekSlides(stored: StoredView, names: ReadonlyMap<string, string>): { slides: PensieveSlide[]; ids: Set<string> } {
+  const named = (item: StoredItem) => renderItem(item, names).people.length > 0;
+  const week = stored.week ?? [];
+  const anyNamed = week.some(named);
+  const slides: PensieveSlide[] = [];
+  const ids = new Set<string>();
+  for (const image of week) {
+    if (slides.length >= MAX_SLIDES) break;
+    if (image.kind !== 'image' || (anyNamed && !named(image)) || ids.has(image.id)) continue;
+    slides.push({ year: Number(stored.day.slice(0, 4)), ago: weekDayWords(image.takenAt, stored.day), people: wallPeople(image, names), place: image.place, src: `${WALL_MOUNT}/asset/${image.id}/preview`, week: true });
+    ids.add(image.id);
   }
   return { slides, ids };
 }

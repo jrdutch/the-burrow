@@ -22,6 +22,10 @@ const BLOCK: PensievePanelBlock = {
 };
 
 describe('wall photo · caption', () => {
+  test('a quiet day\'s photo from the past week says so and names its day', () => {
+    const week: PensievePanelBlock = { status: 'ok', asOf: '2026-12-08T12:00:00Z', slides: [{ year: 2026, ago: 'Saturday', people: [], place: null, src: '/api/panel/m/pensieve/w', week: true }] };
+    expect(photoCard(week, 0)).toMatchObject({ kind: 'photo', caption: 'This past week', ago: 'Saturday' });
+  });
   test('a slide shows with its year and how long ago', () => {
     expect(photoCard(BLOCK, 0)).toMatchObject({ kind: 'photo', src: '/api/panel/m/pensieve/a', caption: 'On this day, 2018', ago: 'eight years ago' });
     const html = renderToStaticMarkup(createElement(PhotoCard, { block: BLOCK, index: 0 }));

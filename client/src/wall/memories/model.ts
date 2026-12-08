@@ -13,6 +13,8 @@ import type { PensieveSlide, PensieveWallDay, PensieveWallYearDay } from '../../
 import { pensieveSrc } from '../../pensieve.ts';
 
 export type MemoryPhoto = {
+  /** From the past week on a quiet day, not from this day in an earlier year. */
+  week?: true;
   id: string;
   year: number;
   ago: string;
@@ -56,7 +58,7 @@ function byYear(photos: readonly MemoryPhoto[], counts: ReadonlyMap<number, numb
 export function slidePhoto(slide: PensieveSlide): MemoryPhoto | null {
   const id = photoId(slide.src);
   if (!id) return null;
-  return { id, year: slide.year, ago: slide.ago, people: slide.people, place: slide.place, src: slide.src, thumb: slide.src };
+  return { id, year: slide.year, ago: slide.ago, people: slide.people, place: slide.place, src: slide.src, thumb: slide.src, ...(slide.week ? { week: true as const } : {}) };
 }
 
 /** The set the viewer opens on at once, with no wait: the slides the wall already holds. */

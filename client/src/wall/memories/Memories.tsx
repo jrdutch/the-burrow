@@ -222,7 +222,7 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
         ) : null}
         <div className="wall-mem-rule" />
         <p className="wall-mem-set">
-          <b>This day in {current.year}</b>
+          <b>{current.week ? 'This past week' : `This day in ${current.year}`}</b>
           <span>{year.items.length < 100 ? 'photo ' : ''}{place} of {year.items.length}</span>
         </p>
         {more > 0 && onMore ? (

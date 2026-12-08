@@ -20,7 +20,8 @@ export function photoCard(block: PensievePanelBlock | null | undefined, index: n
   if (slides.length === 0) return { kind: 'empty', line: statusLine(block.status, false) ?? 'No photos from this day yet.' };
   const at = ((index % slides.length) + slides.length) % slides.length;
   const slide = slides[at]!;
-  return { kind: 'photo', src: slide.src, caption: `On this day, ${slide.year}`, ago: slide.ago };
+  // A quiet day's photo is from the past week: it says so, and names the day it was taken ("Saturday").
+  return { kind: 'photo', src: slide.src, caption: slide.week ? 'This past week' : `On this day, ${slide.year}`, ago: slide.ago };
 }
 
 /** A photo that would not open is tried again this long after it failed. */

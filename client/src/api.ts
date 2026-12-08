@@ -2137,7 +2137,8 @@ export type PensieveWidget = {
   years: { year: number; ago: string; item: PensieveItem }[];
 };
 /** The kitchen wall: images only, each `src` a panel route for today's set. */
-export type PensieveSlide = { year: number; ago: string; people: string[]; place: string | null; src: string };
+/** `week`: a photo from the past week, shown on a day with no memories ("This past week"), not "On this day". */
+export type PensieveSlide = { year: number; ago: string; people: string[]; place: string | null; src: string; week?: true };
 /**
  * One family member wherever the wall shows a person (run ISA wall-kit F1, ISC-10, ISC-12):
  * `names` are the first name and the nicknames a parent listed, `face` a wall route to their photo or null for the letter.

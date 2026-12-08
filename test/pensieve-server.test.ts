@@ -1570,3 +1570,31 @@ describe('wall memories · the whole day of one year (ISC-31, ISC-36)', () => {
     expect(searches(h) - mark).toBe(once);
   });
 });
+
+describe('a quiet day: the past week fills the wall', () => {
+  test('no earlier year has a photo today: the wall shows the past week\'s photos, captioned by their day; never a photo older than a week', async () => {
+    const h = house();
+    const md = h.today.slice(4);
+    // Take every earlier year's photo of today out of the library; the library's own photo of today stays.
+    for (let i = h.lib.assets.length - 1; i >= 0; i--) {
+      const a = h.lib.assets[i]!;
+      if (a.localDateTime.slice(4, 10) === md && Number(a.localDateTime.slice(0, 4)) < thisYear(h.today) && a.type === 'IMAGE') h.lib.assets.splice(i, 1);
+    }
+    expect((await syncPensieve(h.db)).result).toBe('synced');
+    const block = (await h.json('/api/panel', null)).body.blocks.pensieve;
+    expect(block.slides.length).toBeGreaterThan(0);
+    expect(block.slides.every((s: { week?: boolean }) => s.week === true)).toBe(true);
+    expect(block.slides.map((s: { src: string }) => s.src)).toContain(`/api/panel/m/pensieve/asset/${h.lib.thisYear.id}/preview`);
+    expect(block.slides.find((s: { src: string }) => s.src.includes(h.lib.thisYear.id)).ago).toBe('Today');
+    const weekAsk = h.fake.seen.filter((s) => s.path === '/api/search/metadata').at(-1)!.body as { takenAfter: string; type: string };
+    expect(weekAsk.takenAfter).toBe(new Date(startOfDay(shiftDay(h.today, -6), ZONE)).toISOString());
+    expect(weekAsk.type).toBe('IMAGE');
+  });
+
+  test('a day with memories never asks for the week', async () => {
+    const h = await synced();
+    const block = (await h.json('/api/panel', null)).body.blocks.pensieve;
+    expect(block.slides.some((s: { week?: boolean }) => s.week)).toBe(false);
+    expect(h.fake.seen.some((s) => s.path === '/api/search/metadata' && (s.body as { type?: string }).type === 'IMAGE')).toBe(false);
+  });
+});

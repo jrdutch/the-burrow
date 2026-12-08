@@ -45,7 +45,19 @@ export type LibraryYear = { year: number; count: number };
  * first. `library` rides with the day because the same bucket read finds
  * both; a set stored before it existed reads as an empty library.
  */
-export type TodayPayload = { total: number; years: StoredYear[]; library?: LibraryYear[] };
+export type TodayPayload = {
+  total: number;
+  years: StoredYear[];
+  library?: LibraryYear[];
+  /**
+   * The past week's photos (today and the six days before it), kept only on a day whose earlier
+   * years hold no photo at all, so the wall has something to show instead of going blank.
+   */
+  week?: StoredItem[];
+};
+
+/** How many of the past week's photos a quiet day keeps for the wall. */
+export const WEEK_KEEP = 24;
 
 type SyncRow = {
   kind: 'today' | 'people';
@@ -205,7 +217,23 @@ export async function pullToday(cfg: ImmichConfig, day: string, zone = tz(), sig
     return { year, count: items.length, videos, items: rankYear(items), ...(live.length ? { live } : {}) };
   });
   const kept = found.filter((year): year is StoredYear => year !== null);
-  return { total: kept.reduce((sum, year) => sum + year.count, 0), years: kept, library: libraryYears(buckets, thisYear) };
+  const payload: TodayPayload = { total: kept.reduce((sum, year) => sum + year.count, 0), years: kept, library: libraryYears(buckets, thisYear) };
+  // A quiet day: no earlier year has a photo on this date (a lone video does not count, the wall shows photos).
+  if (!kept.some((year) => year.items.some((item) => item.kind === 'image'))) {
+    const week = await pullWeek(cfg, day, zone, signal);
+    if (week.length) payload.week = week;
+  }
+  return payload;
+}
+
+/** The past week's photos: today and the six days before it, best first (rankImages), photos only. */
+export async function pullWeek(cfg: ImmichConfig, day: string, zone = tz(), signal?: AbortSignal): Promise<StoredItem[]> {
+  const items = storedItems(await searchMetadataAll(cfg, {
+    takenAfter: new Date(startOfDay(shiftDay(day, -6), zone)).toISOString(),
+    takenBefore: new Date(startOfDay(shiftDay(day, 1), zone) - 1).toISOString(),
+    size: DAY_SIZE, withExif: true, withPeople: true, order: 'desc', type: 'IMAGE',
+  }, signal));
+  return rankImages(items.filter((item) => item.kind === 'image')).slice(0, WEEK_KEEP);
 }
 
 /** Named, unhidden people, in Immich's own order. */
