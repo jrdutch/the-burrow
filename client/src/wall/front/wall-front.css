@@ -191,3 +191,47 @@
 /* the foot: a quiet hint, not a button */
 .wall-front-foot { flex: none; height: 40px; margin-top: 8px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; font-size: 22px; font-style: italic; color: var(--news-ink-2); white-space: nowrap; border-top: 1.5px solid var(--news-rule); padding-top: 6px; }
 .wall-front-mid { font-style: normal; letter-spacing: .24em; text-transform: uppercase; font-size: 20px; }
+
+/* ---- THE DAILY BURROW stood on its end (contract.ts WALL_PORTRAIT; approved mockup var/mockup-front-portrait.html, 2026-12-09) ----
+   Stage 1080 x 1920. Paper 1040 x 1888, inner width 990. Top to bottom:
+   masthead, the two ears side by side, dateline, headline, the lead photograph (the biggest thing on it),
+   caption, then the day ahead beside supper/countdown/notice, the chore report, the foot. */
+.app.panel.wall[data-orient="portrait"] .wall-front-paper { left: 20px; top: 16px; width: 1040px; height: 1888px; }
+
+/* the head: the masthead across the page, the weather and the clock side by side under it */
+.app.panel.wall[data-orient="portrait"] .wall-front-head {
+  height: 290px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 150px minmax(0, 1fr); gap: 0 18px;
+  background:
+    linear-gradient(var(--news-rule), var(--news-rule)) 0 4.7px / 100% 4.7px no-repeat,
+    linear-gradient(var(--news-rule), var(--news-rule)) 0 14px / 100% 1.3px no-repeat,
+    linear-gradient(var(--news-rule), var(--news-rule)) 0 276.8px / 100% 1.3px no-repeat,
+    linear-gradient(var(--news-rule), var(--news-rule)) 0 282.2px / 100% 4.7px no-repeat;
+}
+.app.panel.wall[data-orient="portrait"] .wall-front-title { grid-column: 1 / -1; grid-row: 1; width: 100%; height: 150px; font-size: 96px; }
+.app.panel.wall[data-orient="portrait"] .wall-front-masthead { width: 990px; height: auto; max-height: 150px; }
+.app.panel.wall[data-orient="portrait"] .wall-front-ear { grid-row: 2; margin: 6px 0 18px; flex-direction: row; flex-wrap: wrap; gap: 4px 16px; }
+.app.panel.wall[data-orient="portrait"] .wall-front-ear > .wall-front-k { flex: 1 0 100%; }
+.app.panel.wall[data-orient="portrait"] .wall-front-ear > .wall-front-k { text-align: center; }
+.app.panel.wall[data-orient="portrait"] .wall-front-ear-held .wall-front-s { flex: 1 1 0; min-width: 0; }
+
+.app.panel.wall[data-orient="portrait"] .wall-front-dline { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 16px; font-size: 20px; letter-spacing: .08em; }
+.app.panel.wall[data-orient="portrait"] .wall-front-dc { font-size: 23px; letter-spacing: .06em; }
+
+/* the body is one column: story over news */
+.app.panel.wall[data-orient="portrait"] .wall-front-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; row-gap: 14px; margin-top: 10px; }
+.app.panel.wall[data-orient="portrait"] .wall-front-body::before { display: none; }
+.app.panel.wall[data-orient="portrait"] .wall-front-hl { height: 64px; }
+.app.panel.wall[data-orient="portrait"] .wall-front-headline { font-size: 46px; }
+
+/* the right half becomes the lower half: two columns, then the chore report across both */
+.app.panel.wall[data-orient="portrait"] .wall-front-news { grid-template-rows: 360px auto; row-gap: 12px; }
+.app.panel.wall[data-orient="portrait"] .wall-front-news::before { bottom: auto; height: 360px; }
+.app.panel.wall[data-orient="portrait"] .wall-front-chores { height: 190px; }
+.app.panel.wall[data-orient="portrait"] .wall-front-girls { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.app.panel.wall[data-orient="portrait"] .wall-front-gname { font-size: 26px; }
+
+/* the foot: two lines, the edition mark between folded away */
+.app.panel.wall[data-orient="portrait"] .wall-front-foot { height: 60px; flex-direction: column; align-items: center; justify-content: center; gap: 0; font-size: 22px; }
+.app.panel.wall[data-orient="portrait"] .wall-front-mid { display: none; }
+.app.panel.wall[data-orient="portrait"] .wall-front-count > b { font-size: 72px; }
+.app.panel.wall[data-orient="portrait"] .wall-front-count > b.wall-front-count-today { font-size: 48px; }
