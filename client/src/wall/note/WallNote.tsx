@@ -58,6 +58,7 @@ import {
   type NoteWidth,
 } from './ink.ts';
 import { NoteMark } from './marks.tsx';
+import { NoteSend } from './NoteSend.tsx';
 import { fitCanvas, inkContext, tokenColours } from './NoteSheet.tsx';
 import { createNotePad, type NotePad } from './pad.ts';
 import { clearWords, HOLD_AFTER_LINE, noteHolds, savingWords, undoLeftWords, undoWords } from './words.ts';
@@ -92,6 +93,8 @@ export function WallNote({ panel, onHome, board: given, use: givenUse, kit }: Wa
   const [now, setNow] = useState(() => Date.now());
   /** The note-in-use's renewal count (use.ts): each new one touches the hold. */
   const [renewal, setRenewal] = useState(0);
+  /** The owl's sheet, open over the board (NoteSend.tsx). */
+  const [sending, setSending] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   /** The ids of the lines on the canvas now, in order, so a line just lifted is not painted twice. */
@@ -239,6 +242,10 @@ export function WallNote({ panel, onHome, board: given, use: givenUse, kit }: Wa
   const saving = savingWords(state);
   const empty = state.strokes.length === 0 && !fingerDown;
   const choose = (next: NotePen) => setPen(next);
+  // An owl carries the note the house holds: so only once every line is saved, and there is ink on it.
+  const inked = state.strokes.some((stroke) => stroke.c !== NOTE_ERASER);
+  const sendable = inked && state.rev !== null && state.owed === 0 && state.cleared === null && !fingerDown;
+  const sendSub = !inked ? 'write a note first' : sendable ? 'with your owl' : 'saving first…';
 
   return (
     <div className="wall-note" data-wall-note="">
@@ -262,7 +269,14 @@ export function WallNote({ panel, onHome, board: given, use: givenUse, kit }: Wa
           <NoteMark kind="clear" />
           <span><b>CLEAR</b><small>{clear.sub}</small></span>
         </button>
+        <button type="button" className="wall-note-act" data-note-send="" disabled={!sendable} onClick={() => setSending(true)}>
+          <NoteMark kind="arrow" />
+          <span><b>SEND</b><small>{sendSub}</small></span>
+        </button>
       </header>
+      {sending && state.rev !== null ? (
+        <NoteSend rev={state.rev} onClose={() => setSending(false)} onClear={() => board.clear()} onStale={() => { void board.refresh(); }} />
+      ) : null}
 
       <div className="wall-note-body">
         <section className="wall-note-paper" aria-label="The note">

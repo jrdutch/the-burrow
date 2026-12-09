@@ -216,3 +216,19 @@
    family's teams, low enough for a child to read */
 .app.panel.wall[data-orient="portrait"] .wall-family-more { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
 .app.panel.wall[data-orient="portrait"] .wall-family-side { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+/* THE NOTE stood on its end: the bar in two rows (Close and the name, then Undo, Clear and Send), the sheet
+   across the stage in its own shape (1296 by 792, so a line keeps its place on every screen), the pens below it
+   in reach of a child. The pad reads its box at each touch, so the smaller sheet writes the same note. */
+.app.panel.wall[data-orient="portrait"] .wall-note-bar { flex-wrap: wrap; height: auto; row-gap: 16px; gap: 16px; margin: 26px 30px 0; }
+.app.panel.wall[data-orient="portrait"] .wall-note-name { flex: 1 1 calc(100% - 320px); }
+.app.panel.wall[data-orient="portrait"] .wall-note-name h1 { font-size: 46px; letter-spacing: .22em; }
+.app.panel.wall[data-orient="portrait"] .wall-note-act { flex: 1 1 280px; min-width: 0; padding: 0 18px; gap: 12px; }
+.app.panel.wall[data-orient="portrait"] .wall-note-act[data-note-clear] { min-width: 0; }
+.app.panel.wall[data-orient="portrait"] .wall-note-act small { white-space: normal; }
+.app.panel.wall[data-orient="portrait"] .wall-note-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: auto; flex: 1; min-height: 0; margin: 30px 30px 40px; }
+.app.panel.wall[data-orient="portrait"] .wall-note-paper { height: calc(72px + 960px * 792 / 1296 + 30px); }
+.app.panel.wall[data-orient="portrait"] .wall-note-pad { left: 30px; width: 960px; height: calc(960px * 792 / 1296); }
+.app.panel.wall[data-orient="portrait"] .wall-note-cleared { left: 40px; right: 40px; bottom: 24px; }
+.app.panel.wall[data-orient="portrait"] .wall-note-inks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.app.panel.wall[data-orient="portrait"] .wall-note-tools { gap: 12px; }

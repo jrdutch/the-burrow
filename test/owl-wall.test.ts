@@ -89,3 +89,83 @@ describe('a parent sets an owl in the portal', () => {
     } finally { app.db.close(); }
   });
 });
+
+describe('the board\'s note, sent by an owl from the wall', () => {
+  const line = (id: string, c: string, p: [number, number][]) => ({ id, c, w: 2, p });
+  async function noteRev(app: App): Promise<number> {
+    const answer = (await (await wall(app, '/owlery/note')).json()) as { note: { rev: number } | null };
+    return answer.note!.rev;
+  }
+
+  test('her owl carries the note as the house holds it, inks and rubbing-out, to one person', async () => {
+    const app = await fresh();
+    try {
+      const leo = userId('Leo');
+      const alex = userId('Alex');
+      const kid = await open(app, leo, '2222');
+      // No owl yet: the wall says so before anyone is picked.
+      expect(await (await wall(app, '/owlery/post', kid)).json()).toMatchObject({ owl: null, away: false });
+      await wall(app, '/owlery/owl', kid, { portrait: 2, name: 'Hedwig' });
+      const post = (await (await wall(app, '/owlery/post', kid)).json()) as { owl: { name: string }; away: boolean; people: { id: string; name: string }[] };
+      expect(post.owl.name).toBe('Hedwig');
+      expect(post.people.map((one) => one.id)).toContain(alex);
+      expect(post.people.map((one) => one.id)).not.toContain(leo);
+
+      // An empty board has nothing to carry.
+      expect((await wall(app, '/owlery/post', kid, { to: alex, rev: 0 })).status).toBe(400);
+
+      await wall(app, '/owlery/note/strokes', undefined, line('line-0001', 'red', [[100, 100], [400, 300]]));
+      await wall(app, '/owlery/note/strokes', undefined, line('line-0002', 'erase', [[120, 110], [200, 160]]));
+      const rev = await noteRev(app);
+
+      // A note changed since the sender looked is refused, in words.
+      expect((await wall(app, '/owlery/post', kid, { to: alex, rev: rev - 1 })).status).toBe(409);
+
+      const sent = await wall(app, '/owlery/post', kid, { to: alex, rev });
+      expect(sent.status).toBe(200);
+      const { id } = (await sent.json()) as { id: string };
+      const row = app.db.query<{ sender: string; audience: string; ink_json: string }, [string]>('SELECT sender, audience, ink_json FROM owlery_letters WHERE id = ?').get(id)!;
+      expect(row.sender).toBe(leo);
+      expect(row.audience).toBe(alex);
+      expect(JSON.parse(row.ink_json)).toEqual({
+        sheet: 'note',
+        strokes: [{ p: [[100, 100], [400, 300]], c: 'red', w: 2 }, { p: [[120, 110], [200, 160]], c: 'erase', w: 2 }],
+      });
+      const audit = app.db.query<{ action: string }, [string]>('SELECT action FROM audit_log WHERE target = ?').get(id);
+      expect(audit?.action).toBe('owlery.letter.send');
+
+      // The note stays on the board, and the owl is away for her flight.
+      expect(await noteRev(app)).toBe(rev);
+      expect(await (await wall(app, '/owlery/post', kid)).json()).toMatchObject({ away: true });
+      expect((await wall(app, '/owlery/post', kid, { to: 'everyone', rev })).status).toBe(400);
+    } finally { app.db.close(); }
+  });
+
+  test('it takes a PIN, and answers only the house network', async () => {
+    const app = await fresh();
+    try {
+      expect((await wall(app, '/owlery/post')).status).toBe(403);
+      const kid = await open(app, userId('Leo'), '2222');
+      expect((await wall(app, '/owlery/post', kid, { to: 'everyone', rev: 1 }, '10.9.9.9')).status).toBe(404);
+    } finally { app.db.close(); }
+  });
+
+  test('a letter in the Owlery may carry the board\'s shape only with real pens, and keeps its own size', async () => {
+    const app = await fresh();
+    try {
+      const leo = userId('Leo');
+      await wall(app, '/owlery/owl', await open(app, leo, '2222'), { portrait: 1, name: 'Errol' });
+      const cookie = cookieFor(app, leo);
+      const letter = (ink: unknown) => app.fetch(new Request('http://burrow.local/api/m/owlery/letters', {
+        method: 'POST', headers: { host: 'burrow.local', origin: 'http://burrow.local', cookie, 'content-type': 'application/json' },
+        body: JSON.stringify({ audience: userId('Alex'), ink_json: JSON.stringify(ink) }),
+      }), '127.0.0.1');
+      expect((await letter({ sheet: 'note', strokes: [{ p: [[1, 1]], c: 'purple', w: 2 }] })).status).toBe(400);
+      expect((await letter({ sheet: 'paper', strokes: [{ p: [[1, 1]] }] })).status).toBe(400);
+      expect((await letter({ sheet: 'note', strokes: [{ p: [[1, 1]], c: 'blue', w: 2 }], offset: [1, 1] })).status).toBe(400);
+      // An ordinary drawing keeps its own limit.
+      const big = { strokes: Array.from({ length: 60 }, () => ({ p: Array.from({ length: 200 }, (_, i) => [i, i]) })) };
+      expect((await letter(big)).status).toBe(400);
+    } finally { app.db.close(); }
+  });
+});

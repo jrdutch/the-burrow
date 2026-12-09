@@ -3125,6 +3125,30 @@ body > .tasks-family-modal > .tasks-overlay {
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
+/* The kitchen board's note, sent by an owl: the board's own shape (1296×792) on its own paper, its inks painted by NoteSheet. */
+.ow-note-letter {
+  display: grid;
+  gap: 10px;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+.ow-note-sheet {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1296 / 792;
+  overflow: clip;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--line);
+}
+.ow-note-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 .ow-pressed {
   position: absolute;
   z-index: 3;

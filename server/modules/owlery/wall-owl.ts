@@ -9,13 +9,11 @@
  * Writes answer only the house's own network (BURROW_WALL_NETS), like every wall write.
  */
 import { audit } from '../../audit.ts';
-import { badRequest, forbidden, notFound } from '../../lib/http.ts';
+import { badRequest, forbidden, json, notFound } from '../../lib/http.ts';
 import { inNets } from '../../lib/nets.ts';
 import type { PanelApiCtx } from '../../module.ts';
 import { wallActor } from '../tasks/pin.ts';
 import { claimOwl, editOwl, owlFor } from './index.ts';
-
-const json = (body: unknown) => Response.json(body, { headers: { 'cache-control': 'no-store' } });
 
 export async function owlPanelApi(ctx: PanelApiCtx): Promise<Response | null> {
   if (ctx.subPath !== '/owl') return null;

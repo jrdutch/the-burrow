@@ -13,8 +13,9 @@ import type { BurrowModule, Ctx, ExportFile, RestorePeople, ViewCtx } from '../.
 import { dayKey } from '../scriptorium/day.ts';
 import { careFor, feedOwl, preenOwl } from './care.ts';
 import { inkPoints } from './ink.ts';
-import { exportNote, NOTE_ROUTES, notePanelApi, noteView, restoreNote } from './note.ts';
+import { exportNote, MAX_NOTE_BYTES, NOTE_ERASER, NOTE_INKS, NOTE_ROUTES, NOTE_WIDTHS, notePanelApi, noteView, restoreNote } from './note.ts';
 import { owlPanelApi } from './wall-owl.ts';
+import { postPanelApi } from './wall-post.ts';
 import { notifyOwlFlight } from './sound.ts';
 
 export type Owl = {
@@ -23,8 +24,10 @@ export type Owl = {
   name: string;
 };
 
-export type InkStroke = { p: [number, number][] };
-export type LetterInk = { strokes: InkStroke[]; offset?: [number, number] };
+/** A letter's line. One the kitchen board drew (`sheet: 'note'`) keeps its pen: `c`, the ink or the eraser, and `w`, the width. */
+export type InkStroke = { p: [number, number][]; c?: string; w?: number };
+/** A letter's drawing. `sheet: 'note'` is the kitchen board's note sent by an owl: its shape, its inks and its rubbing-out. */
+export type LetterInk = { strokes: InkStroke[]; offset?: [number, number]; sheet?: 'note' };
 export type LetterStamp = { g: string; slot: number };
 export type LetterStamps = { placed: LetterStamp[] };
 export type PositionedStamp = {
@@ -73,6 +76,8 @@ export type NewLetter = {
 
 const STAMP_GLYPHS = new Set(['★', '❤', '✿', '☀', '♕', '✦']);
 const MAX_INK_BYTES = 100 * 1024;
+/** The board's note sent as a letter: the note's own size, and room for the letter's brackets and commas. */
+const MAX_NOTE_LETTER_BYTES = MAX_NOTE_BYTES + 4 * 1024;
 const MAX_OBJECT_BYTES = 100 * 1024;
 const MAX_OBJECT_ID_LENGTH = 64;
 const MAX_POSITIONED_STAMPS = 10;
@@ -112,7 +117,8 @@ function validOwlName(name: unknown): string {
 function parseInk(input: unknown): { json: string | null; value: LetterInk | null } {
   if (input === undefined || input === null || input === '') return { json: null, value: null };
   if (typeof input !== 'string') throw badRequest('the drawing is malformed');
-  if (new TextEncoder().encode(input).byteLength > MAX_INK_BYTES) {
+  const bytes = new TextEncoder().encode(input).byteLength;
+  if (bytes > MAX_NOTE_LETTER_BYTES) {
     throw badRequest('the drawing is too large');
   }
 
@@ -124,19 +130,30 @@ function parseInk(input: unknown): { json: string | null; value: LetterInk | nul
   }
   if (
     !isRecord(raw) ||
-    !hasOnlyKeys(raw, ['strokes', 'offset']) ||
-    !Array.isArray(raw.strokes)
+    !hasOnlyKeys(raw, ['strokes', 'offset', 'sheet']) ||
+    !Array.isArray(raw.strokes) ||
+    (raw.sheet !== undefined && raw.sheet !== 'note')
   ) {
     throw badRequest('the drawing is malformed');
   }
+  const noteSheet = raw.sheet === 'note';
+  // A drawing made in the Owlery keeps its own size; only the kitchen board's note may be the note's size.
+  if (!noteSheet && bytes > MAX_INK_BYTES) throw badRequest('the drawing is too large');
+  if (noteSheet && raw.offset !== undefined) throw badRequest('the drawing is malformed');
   if (raw.strokes.length === 0) return { json: null, value: null };
 
   const strokes: InkStroke[] = raw.strokes.map((stroke) => {
     if (!isRecord(stroke) || !Array.isArray(stroke.p) || stroke.p.length === 0) {
       throw badRequest('the drawing is malformed');
     }
-    return { p: inkPoints(stroke.p) };
+    if (!noteSheet) return { p: inkPoints(stroke.p) };
+    // The board's line keeps its pen, checked as the board checks it (note.ts).
+    const pens: readonly unknown[] = [...NOTE_INKS, NOTE_ERASER];
+    const widths: readonly unknown[] = NOTE_WIDTHS;
+    if (!pens.includes(stroke.c) || !widths.includes(stroke.w)) throw badRequest('the drawing is malformed');
+    return { p: inkPoints(stroke.p), c: stroke.c as string, w: stroke.w as number };
   });
+  if (noteSheet && strokes.every((stroke) => stroke.c === NOTE_ERASER)) return { json: null, value: null };
   let offset: [number, number] | undefined;
   if (raw.offset !== undefined) {
     if (
@@ -166,7 +183,7 @@ function parseInk(input: unknown): { json: string | null; value: LetterInk | nul
       offset = [dx, dy];
     }
   }
-  const value: LetterInk = { strokes, ...(offset ? { offset } : {}) };
+  const value: LetterInk = noteSheet ? { sheet: 'note', strokes } : { strokes, ...(offset ? { offset } : {}) };
   return { value, json: JSON.stringify(value) };
 }
 
@@ -1361,7 +1378,8 @@ export const owlery: BurrowModule = {
   panel: publicPanel,
   // The note board's own login-free routes: read it, and the wall's writes (note.ts).
   // The note pad's wall routes, then a child's owl at the wall behind her PIN (wall-owl.ts).
-  panelApi: async (ctx) => (await owlPanelApi(ctx)) ?? notePanelApi(ctx),
+  // Then the note sent from the board by someone's owl, behind her PIN (wall-post.ts).
+  panelApi: async (ctx) => (await owlPanelApi(ctx)) ?? (await postPanelApi(ctx)) ?? notePanelApi(ctx),
 
   exportContent: (db) => [...exportOwlery(db), ...exportNote(db)],
   restore: (db, files, people) => {

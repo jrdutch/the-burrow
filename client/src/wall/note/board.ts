@@ -59,6 +59,8 @@ export type NoteBoardState = {
   cleared: { op: string; at: number; until: number } | null;
   /** True once the wall holds a note of the house's or a change of its own; until then the panel's copy is the note. */
   known: boolean;
+  /** The revision of the house's note the wall holds; null before it has said. An owl carries only this note (wall-post.ts). */
+  rev: number | null;
 };
 
 /** An answer the house gave with a status: a refusal, never a lost link. */
@@ -159,6 +161,7 @@ export function createNoteBoard(deps: NoteBoardDeps): NoteBoard {
       savedAt: base?.updated_at ?? null,
       cleared: cleared ? { op: cleared.op, at: cleared.at, until: cleared.until } : null,
       known: base !== null || owed.length > 0,
+      rev: base?.rev ?? null,
     };
   };
   let state = compute();

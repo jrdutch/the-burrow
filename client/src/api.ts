@@ -544,8 +544,11 @@ export type PositionedText = {
   text: string;
 };
 export type LetterObject = PositionedStamp | PositionedText;
-export type InkStroke = { p: [number, number][] };
-export type LetterInk = { strokes: InkStroke[]; offset?: [number, number] };
+/** A letter's line; one the kitchen board drew keeps its pen (`c` ink or 'erase', `w` width 1-3). */
+export type InkStroke = { p: [number, number][]; c?: string; w?: number };
+/** `sheet: 'note'`: the kitchen board's note, sent by an owl, drawn in its own shape and inks. */
+export type LetterInk = { strokes: InkStroke[]; offset?: [number, number]; sheet?: 'note' };
+export type PostPerson = { id: string; name: string; initial: string };
 export type Letter = {
   id: string;
   sender: string;
@@ -3190,6 +3193,11 @@ export const api = {
     call<{ owl: Owl | null; may_change: boolean }>('/api/panel/m/owlery/owl', choose
       ? { method: 'POST', headers: { 'content-type': 'application/json', 'X-Burrow-Wall-Session': wall_session }, body: JSON.stringify(choose) }
       : { headers: { 'X-Burrow-Wall-Session': wall_session } }),
+  /** The board's note sent by someone's owl, behind her PIN (server/modules/owlery/wall-post.ts). */
+  wallPost: (wall_session: string) =>
+    call<{ owl: Owl | null; away: boolean; people: PostPerson[] }>('/api/panel/m/owlery/post', { headers: { 'X-Burrow-Wall-Session': wall_session } }),
+  wallPostSend: (wall_session: string, to: string, rev: number) =>
+    call<{ id: string }>('/api/panel/m/owlery/post', { method: 'POST', headers: { 'content-type': 'application/json', 'X-Burrow-Wall-Session': wall_session }, body: JSON.stringify({ to, rev }) }),
   mapState: () => call<MapState>('/api/m/map/state'),
   callDinner: () => call<DinnerResult>('/api/m/map/dinner', { method: 'POST' }),
   mapControls: (signal?: AbortSignal) => call<MapControls>('/api/m/map/controls', { signal }),

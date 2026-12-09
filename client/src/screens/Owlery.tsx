@@ -29,6 +29,8 @@ import { forgetOpened, initialOpened, replaceAddress, useOpened } from '../navig
 import { saysGone } from '../read-failure.ts';
 import { Masthead, SHORT_DATE } from '../ui.tsx';
 import { Icon } from '../icons.tsx';
+import { NoteSheet } from '../wall/note/NoteSheet.tsx';
+import type { NotePen, NoteStroke, NoteWidth } from '../wall/note/ink.ts';
 // The ink pad's pure rules live in one file, shared with the family's note on the kitchen wall (wall/note/).
 import {
   beginInkGesture,
@@ -113,6 +115,16 @@ export function letterLayers(letter: LetterLayerSource) {
     stamps: letter.stamps?.placed ?? [],
     voice: letter.voice,
   };
+}
+
+/** A note letter's lines as the board paints them: each with an id, and a pen it may not have named read as fine black. */
+export function noteLetterStrokes(ink: LetterInk): NoteStroke[] {
+  return ink.strokes.map((stroke, index) => ({
+    id: `l${index}`,
+    p: stroke.p,
+    c: (stroke.c ?? 'black') as NotePen,
+    w: (stroke.w === 1 || stroke.w === 2 || stroke.w === 3 ? stroke.w : 1) as NoteWidth,
+  }));
 }
 
 export function voiceLength(seconds: number): string {
@@ -724,6 +736,18 @@ export function LayeredLetter({
     layers.stamps.length > 0 ||
     positioned.length > 0;
   if (!hasParchment) return null;
+
+  // The kitchen board's note, sent by an owl: drawn as the board draws it, in its shape, inks and rubbing-out.
+  if (letter.ink?.sheet === 'note') {
+    return (
+      <div className={`${className} ow-note-letter`}>
+        {layers.text ? <p className="ow-message">{layers.text}</p> : null}
+        <div className="ow-note-sheet" role="img" aria-label={`A note from ${from}, written on the kitchen board`}>
+          <NoteSheet strokes={noteLetterStrokes(letter.ink)} className="ow-note-ink" />
+        </div>
+      </div>
+    );
+  }
 
   if (drawsPositioned) {
     return (
